@@ -1,6 +1,6 @@
 // Service worker: guarda o app para funcionar offline.
 // Ao mudar o app, aumente a versão abaixo para os aparelhos baixarem a nova.
-const CACHE = 'minha-evolucao-v1';
+const CACHE = 'minha-evolucao-v2';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -12,6 +12,9 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  // Só o próprio app e as fontes vão para o cache. Google login e Drive passam direto pela rede.
+  if (url.origin !== location.origin && !/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
   // Páginas: tenta a rede primeiro (pega atualizações), cai no cache se estiver offline.
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put('./index.html', c)); return r; })

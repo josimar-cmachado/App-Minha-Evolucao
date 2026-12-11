@@ -10,6 +10,7 @@ PWA pessoal para registrar as medições da balança Omron HBF-514C (sem Bluetoo
 - Histórico com editar, excluir e desfazer
 - Backup/restauração em JSON e exportação CSV (separador `;`, abre direto no Excel em português)
 - Funciona offline e pode ser instalado na tela inicial
+- Sincronização automática com o Google Drive (Perfil > Conectar Google Drive), no arquivo `Minha evolução - dados.json`
 
 Os dados ficam só no aparelho (IndexedDB). Faça backup de vez em quando.
 
@@ -28,3 +29,9 @@ Depois de mudar qualquer arquivo, aumente a versão em `sw.js` (`minha-evolucao-
 - `manifest.json` — nome, cores e ícones para instalação
 - `sw.js` — service worker para funcionar offline
 - `icon-*.png` — ícones
+
+## Google Drive
+- Projeto no Google Cloud: `minha-evolucao-517413`, API do Drive ativada, escopo `drive.file` (o app só enxerga o arquivo que ele cria).
+- O ID do cliente OAuth fica em `GOOGLE_CLIENT_ID`, no início do script do `index.html`. Ele é público por natureza; a chave secreta não é usada nem deve ir para o repositório.
+- O app está em modo "Testando": só os e-mails cadastrados em Google Auth Platform > Público-alvo > Usuários de teste conseguem conectar.
+- A sincronização junta os registros dos dois lados pela data da última alteração de cada um, inclusive exclusões.

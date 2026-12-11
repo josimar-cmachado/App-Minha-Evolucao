@@ -36,7 +36,7 @@ header{padding:calc(12px + env(safe-area-inset-top)) 0 8px;border-bottom:1px sol
 header .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}.logo i{width:28px;height:28px;border-radius:7px;background:var(--em);display:grid;place-items:center}
 </style>
-<header><div class="wrap"><div class="logo"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/></svg></i>Minha evolução</div><button class="btn ghost" id="installBtn" hidden>Instalar app</button></div></header>
+<header><div class="wrap"><div class="logo"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/></svg></i>Minha evolução</div><div style="display:flex;gap:4px;align-items:center"><button class="btn ghost" id="syncBtn" hidden aria-live="polite"></button><button class="btn ghost" id="installBtn" hidden>Instalar app</button></div></div></header>
 
 <style>
 .view{display:none;padding:18px 0 28px}.view.on{display:block}
@@ -121,6 +121,8 @@ input.big{font-size:28px;font-weight:800;min-height:64px}
 </div>
 <div class="actions"><button class="btn" type="submit">Salvar perfil</button></div>
 </form>
+<h2 style="margin-top:32px">Google Drive</h2>
+<div class="card" id="driveBox" style="margin-top:12px;gap:10px"></div>
 <h2 style="margin-top:32px">Backup dos dados</h2>
 <p class="mute" style="font-size:15px">Os dados ficam só neste aparelho. Faça um backup de vez em quando: se o navegador for limpo, é ele que recupera o histórico.</p>
 <div class="actions">
@@ -168,6 +170,10 @@ const M=[
 const MED=[
  {k:'cintura',l:'Cintura',g:-1},{k:'abdomen',l:'Abdômen',g:-1},{k:'quadril',l:'Quadril',g:-1},{k:'peito',l:'Peito',g:0},
  {k:'braco',l:'Braço',g:0},{k:'coxa',l:'Coxa',g:0},{k:'panturrilha',l:'Panturrilha',g:0}];
+/* ---------- configuração do Google Drive ---------- */
+const GOOGLE_CLIENT_ID='1022619753681-qfv10moguejlgt1mertvg6knga7f7t76.apps.googleusercontent.com';  // ID do cliente OAuth (Google Cloud > Credenciais)
+const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
+const DRIVE_FILE='Minha evolução - dados.json';
 const RANGE={peso:[10,300],gordura:[5,75],musculo:[5,50],visceral:[1,30],metabolismo:[385,3999],idade:[18,80],imc:[7,90]};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -181,14 +187,15 @@ const dLong=s=>toDate(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ---------- armazenamento: IndexedDB com reserva em localStorage ---------- */
-const DEF={perfil:{},pesagens:[],medidas:[]};
+const DEF={perfil:{},perfilU:0,pesagens:[],medidas:[],apagados:{}};
 let S=structuredClone(DEF);
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('minha-evolucao',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function load(){
  try{const d=await idb();const v=await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});if(v)return v}catch(e){}
  try{const v=localStorage.getItem('minha-evolucao');if(v)return JSON.parse(v)}catch(e){}
  return null}
-async function save(){
+async function save(){await saveLocal();queueSync()}
+async function saveLocal(){
  const v=JSON.parse(JSON.stringify(S));
  try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,'state');t.oncomplete=res;t.onerror=()=>rej(t.error)})}
  catch(e){try{localStorage.setItem('minha-evolucao',JSON.stringify(v))}catch(e2){toast('Não foi possível salvar neste navegador.')}}}
@@ -261,7 +268,7 @@ function renderPainel(){
  chart($('#figP'),pts,{u:m.u,d:m.d,goal});redraws.at(-1).painel=1;
  $('#chM').onclick=e=>{const b=e.target.closest('[data-k]');if(b){selM=b.dataset.k;renderPainel()}};
  $('#chP').onclick=e=>{const b=e.target.closest('[data-p]');if(b){selP=+b.dataset.p;renderPainel()}};
- if($('#clrDemo'))$('#clrDemo').onclick=()=>{S.pesagens=S.pesagens.filter(p=>!p.ex);S.medidas=S.medidas.filter(p=>!p.ex);if(S.perfil.ex)S.perfil={};save();renderAll()}}
+ if($('#clrDemo'))$('#clrDemo').onclick=()=>{const now=Date.now();for(const p of [...S.pesagens,...S.medidas])if(p.ex)S.apagados[p.id]=now;S.pesagens=S.pesagens.filter(p=>!p.ex);S.medidas=S.medidas.filter(p=>!p.ex);if(S.perfil.ex){S.perfil={};S.perfilU=now}save();renderAll()}}
 
 /* ---------- registrar pesagem ---------- */
 let editPes=null;const fP=$('#fPes');
@@ -271,7 +278,7 @@ fP.onsubmit=e=>{e.preventDefault();const o={data:fP.data.value};let err='';
  if(!o.data)err='Informe a data.';if(o.peso==null)err='Informe o peso.';
  if(err){$('#errPes').textContent=err;return}
  o.obs=fP.obs.value.trim();
- if(editPes){const i=S.pesagens.findIndex(p=>p.id===editPes);S.pesagens[i]={...S.pesagens[i],...o}}else S.pesagens.push({id:uid(),...o});
+ if(editPes){const i=S.pesagens.findIndex(p=>p.id===editPes);S.pesagens[i]={...S.pesagens[i],...o,u:Date.now()}}else S.pesagens.push({id:uid(),...o,u:Date.now()});
  const was=editPes;save();resetPes();toast(was?'Pesagem atualizada.':'Pesagem salva.');location.hash='#painel';renderAll()};
 $('#cancelPes').onclick=()=>{resetPes();location.hash='#historico'};
 function startEditPes(id){const p=S.pesagens.find(x=>x.id===id);if(!p)return;resetPes();editPes=id;
@@ -285,7 +292,7 @@ function resetMed(){fM.reset();fM.data.value=nowLocal().slice(0,10);editMed=null
 fM.onsubmit=e=>{e.preventDefault();const o={data:fM.data.value};let any=false,err='';
  for(const m of MED){const v=num(fM[m.k].value);if(v!=null){any=true;if(v<10||v>250)err=`Confira a medida de ${m.l.toLowerCase()}.`}o[m.k]=v}
  if(!any)err='Preencha ao menos uma medida.';if(!o.data)err='Informe a data.';if(err){$('#errMed').textContent=err;return}
- if(editMed){const i=S.medidas.findIndex(p=>p.id===editMed);S.medidas[i]={...S.medidas[i],...o}}else S.medidas.push({id:uid(),...o});
+ if(editMed){const i=S.medidas.findIndex(p=>p.id===editMed);S.medidas[i]={...S.medidas[i],...o,u:Date.now()}}else S.medidas.push({id:uid(),...o,u:Date.now()});
  const was=editMed;save();resetMed();toast(was?'Medidas atualizadas.':'Medidas salvas.');renderAll()};
 $('#cancelMed').onclick=()=>{resetMed();location.hash='#historico'};
 function startEditMed(id){const p=S.medidas.find(x=>x.id===id);if(!p)return;resetMed();editMed=id;fM.data.value=p.data;
@@ -312,14 +319,14 @@ function renderHist(){const A=pes().reverse(),B=meds().reverse();
  $('#histBox').innerHTML=`<h3 style="margin-top:14px">Pesagens (${A.length})</h3>${pi?`<ul class="list">${pi}</ul>`:'<p class="mute">Nenhuma pesagem ainda.</p>'}<h3>Medidas (${B.length})</h3>${mi?`<ul class="list">${mi}</ul>`:'<p class="mute">Nenhuma medida ainda.</p>'}`}
 $('#histBox').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.e)startEditPes(d.e);if(d.em)startEditMed(d.em);
- if(d.d||d.dm){const list=d.d?'pesagens':'medidas',id=d.d||d.dm,i=S[list].findIndex(x=>x.id===id);if(i<0)return;const [it]=S[list].splice(i,1);save();renderAll();
-  toast('Registro excluído.',()=>{S[list].splice(i,0,it);save();renderAll()})}};
+ if(d.d||d.dm){const list=d.d?'pesagens':'medidas',id=d.d||d.dm,i=S[list].findIndex(x=>x.id===id);if(i<0)return;const [it]=S[list].splice(i,1);S.apagados[id]=Date.now();save();renderAll();
+  toast('Registro excluído.',()=>{delete S.apagados[id];it.u=Date.now();S[list].splice(i,0,it);save();renderAll()})}};
 
 /* ---------- perfil e backup ---------- */
 const fF=$('#fPerf');
 function fillPerf(){for(const k of ['nome','sexo','nasc','altura','metaPeso','metaGordura'])fF[k].value=S.perfil[k]??''}
 fF.onsubmit=e=>{e.preventDefault();const p={};for(const k of ['nome','sexo','nasc'])p[k]=fF[k].value.trim();for(const k of ['altura','metaPeso','metaGordura'])p[k]=num(fF[k].value);
- S.perfil=p;save();toast('Perfil salvo.');renderAll()};
+ S.perfil=p;S.perfilU=Date.now();save();toast('Perfil salvo.');renderAll()};
 const backup=()=>JSON.stringify({app:'minha-evolucao',versao:1,exportado:new Date().toISOString(),...S},null,1);
 function csv(){const h=['data','peso_kg','gordura_pct','gordura_kg','massa_magra_kg','musculo_pct','musculo_kg','visceral','metabolismo_kcal','idade_corporal','imc','obs'];
  const f=(v,d=1)=>v==null?'':String(+v.toFixed(d)).replace('.',',');
@@ -334,18 +341,83 @@ $('#cJson').onclick=()=>copy(backup());
 $('#bCsv').onclick=()=>download(csv(),`minha-evolucao-${stamp()}.csv`,'text/csv;charset=utf-8');
 $('#cCsv').onclick=()=>copy(csv());
 function restore(txt){try{const o=JSON.parse(txt);if(!Array.isArray(o.pesagens)||!Array.isArray(o.medidas))throw 0;
-  S={perfil:o.perfil||{},pesagens:o.pesagens,medidas:o.medidas};save();renderAll();$('#errImp').textContent='';toast(`Backup restaurado: ${S.pesagens.length} pesagens.`)}
+  const now=Date.now();S={perfil:o.perfil||{},perfilU:now,pesagens:o.pesagens.map(x=>({...x,u:now})),medidas:o.medidas.map(x=>({...x,u:now})),apagados:{}};save();renderAll();$('#errImp').textContent='';toast(`Backup restaurado: ${S.pesagens.length} pesagens.`)}
  catch(e){$('#errImp').textContent='Esse arquivo não parece um backup deste app.'}}
 $('#impFile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(restore);e.target.value=''};
 $('#impPaste').onclick=()=>restore($('#impTxt').value);
 
+
+/* ---------- sincronização com o Google Drive ---------- */
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const G={on:ls.get('g.on')==='1',fileId:ls.get('g.file'),last:+ls.get('g.last')||0,token:null,exp:0,state:'idle',msg:'',busy:false,again:false};
+try{const t=JSON.parse(ls.get('g.tok')||'null');if(t&&t.exp>Date.now()+60e3){G.token=t.t;G.exp=t.exp}}catch(e){}
+function loadGis(){return new Promise((res,rej)=>{if(window.google?.accounts?.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('Não foi possível falar com o Google. Verifique a internet.'));document.head.append(s)})}
+async function getToken(interactive){
+ if(G.token&&Date.now()<G.exp-60e3)return G.token;
+ if(!interactive)return null;
+ await loadGis();
+ return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:DRIVE_SCOPE,prompt:G.on?'':'consent',
+  callback:r=>{if(r.error)return rej(new Error('O Google não autorizou o acesso.'));G.token=r.access_token;G.exp=Date.now()+(+r.expires_in||3600)*1000;ls.set('g.tok',JSON.stringify({t:G.token,exp:G.exp}));res(G.token)},
+  error_callback:e=>rej(new Error(e&&e.type==='popup_closed'?'Login cancelado.':'Não foi possível abrir o login do Google.'))});c.requestAccessToken()})}
+async function api(url,opt={}){const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+G.token}});
+ if(r.status===401){G.token=null;ls.set('g.tok',null);const e=new Error('auth');e.auth=1;throw e}
+ return r}
+async function findFile(){const q=encodeURIComponent(`name='${DRIVE_FILE}' and trashed=false`);
+ const r=await api(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime desc&fields=files(id)`);if(!r.ok)throw new Error('Erro ao procurar o arquivo no Drive.');
+ const j=await r.json();return j.files&&j.files[0]?j.files[0].id:null}
+async function pull(){const r=await api(`https://www.googleapis.com/drive/v3/files/${G.fileId}?alt=media`);
+ if(r.status===404){G.fileId=null;ls.set('g.file',null);return null}if(!r.ok)throw new Error('Erro ao ler os dados do Drive.');
+ try{return await r.json()}catch(e){return null}}
+async function push(){const body=JSON.stringify({app:'minha-evolucao',versao:2,salvo:new Date().toISOString(),...S});
+ if(G.fileId){const r=await api(`https://www.googleapis.com/upload/drive/v3/files/${G.fileId}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+  if(r.status===404){G.fileId=null;ls.set('g.file',null);return push()}if(!r.ok)throw new Error('Erro ao gravar no Drive.');return}
+ const b='bnd'+Math.random().toString(36).slice(2),meta=JSON.stringify({name:DRIVE_FILE,mimeType:'application/json'});
+ const r=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':`multipart/related; boundary=${b}`},
+  body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`});
+ if(!r.ok)throw new Error('Erro ao criar o arquivo no Drive.');G.fileId=(await r.json()).id;ls.set('g.file',G.fileId)}
+function merge(a,b){const ap={...(a.apagados||{})};for(const[k,v]of Object.entries(b.apagados||{}))ap[k]=Math.max(ap[k]||0,v);
+ const ml=(x,y)=>{const m=new Map();for(const it of [...(x||[]),...(y||[])]){const c=m.get(it.id);if(!c||(it.u||0)>(c.u||0))m.set(it.id,it)}
+  return[...m.values()].filter(it=>!(ap[it.id]&&ap[it.id]>=(it.u||0)))};
+ const bp=(b.perfilU||0)>(a.perfilU||0);
+ return{perfil:bp?(b.perfil||{}):(a.perfil||{}),perfilU:Math.max(a.perfilU||0,b.perfilU||0),pesagens:ml(a.pesagens,b.pesagens),medidas:ml(a.medidas,b.medidas),apagados:ap}}
+async function sync(interactive){
+ if(!GOOGLE_CLIENT_ID||(!G.on&&!interactive))return;
+ if(G.busy){G.again=true;return}G.busy=true;setSync('busy');
+ try{
+  if(!await getToken(interactive)){setSync('pending');return}
+  if(!G.fileId){G.fileId=await findFile();ls.set('g.file',G.fileId)}
+  const remote=G.fileId?await pull():null;
+  if(remote&&Array.isArray(remote.pesagens)){const before=JSON.stringify(S);S=merge(S,remote);if(JSON.stringify(S)!==before){await saveLocal();renderAll()}}
+  await push();
+  if(!G.on){G.on=true;ls.set('g.on','1')}
+  G.last=Date.now();ls.set('g.last',String(G.last));setSync('ok')}
+ catch(e){if(e.auth){setSync('pending');if(interactive){G.busy=false;return sync(true)}}else setSync('error',e.message)}
+ finally{G.busy=false;if(G.again){G.again=false;sync(false)}}}
+let qt;function queueSync(){if(!G.on)return;clearTimeout(qt);qt=setTimeout(()=>sync(false).then(()=>{if(G.state==='pending')setSync('pending')}),1500);setSync('pending')}
+function setSync(st,msg=''){G.state=st;G.msg=msg;const b=$('#syncBtn');b.hidden=!G.on&&st!=='busy';
+ b.textContent=st==='busy'?'Sincronizando…':st==='ok'?'✓ Drive':st==='error'?'Erro no Drive':'Sincronizar';
+ b.className='btn ghost'+(st==='error'?' bad':st==='ok'?'':'');renderDrive()}
+function renderDrive(){const el=$('#driveBox');if(!el)return;
+ if(!GOOGLE_CLIENT_ID){el.innerHTML='<span class="mute">A sincronização com o Google Drive ainda não foi configurada neste app.</span>';return}
+ const last=G.last?new Date(G.last).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}).replace('.',''):'';
+ if(!G.on){el.innerHTML=`<span>Guarde seus dados automaticamente no seu Google Drive e use o mesmo histórico em outros aparelhos. O app só acessa o arquivo que ele mesmo cria.</span>${G.state==='error'?`<span class="bad">${esc(G.msg)}</span>`:''}<div class="actions"><button class="btn" id="gConn">${G.state==='busy'?'Conectando…':'Conectar Google Drive'}</button></div>`;
+  $('#gConn').onclick=()=>sync(true);return}
+ const st=G.state==='busy'?'Sincronizando…':G.state==='error'?`<span class="bad">${esc(G.msg)}</span>`:G.state==='pending'?'Há alterações para enviar. Toque em Sincronizar agora.':`<span class="good">Sincronizado</span>${last?` · ${last}`:''}`;
+ el.innerHTML=`<span><b>Conectado.</b> Arquivo “${esc(DRIVE_FILE)}” no seu Drive.</span><span>${st}</span><div class="actions"><button class="btn" id="gSync">Sincronizar agora</button><button class="btn alt" id="gOff">Desconectar</button></div><span class="mute" style="font-size:13px">Desconectar não apaga nada: os dados continuam neste aparelho e no Drive.</span>`;
+ $('#gSync').onclick=()=>sync(true);
+ $('#gOff').onclick=()=>{try{if(G.token&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(G.token,()=>{})}catch(e){}
+  G.on=false;G.token=null;G.fileId=null;G.last=0;['g.on','g.tok','g.file','g.last'].forEach(k=>ls.set(k,null));setSync('idle');toast('Google Drive desconectado.')}}
+$('#syncBtn').onclick=()=>sync(true);
+addEventListener('online',()=>sync(false));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync(false)});
+
 /* ---------- exemplo, toast, navegação ---------- */
 function demo(){const n=13,start=Date.now()-(n-1)*7*864e5;
  for(let i=0;i<n;i++){const t=i/(n-1),w=+(94.2-6.1*t+Math.sin(i*1.7)*.4).toFixed(1),d=new Date(start+i*7*864e5);
-  S.pesagens.push({id:uid(),ex:1,data:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T07:10`,peso:w,gordura:+(31.8-3.9*t+Math.sin(i)*.3).toFixed(1),musculo:+(30.1+1.6*t).toFixed(1),visceral:Math.round(12-3*t),metabolismo:Math.round(1830-22*t),idade:Math.round(49-4*t),imc:null,obs:''})}
+  S.pesagens.push({id:uid(),ex:1,u:Date.now(),data:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T07:10`,peso:w,gordura:+(31.8-3.9*t+Math.sin(i)*.3).toFixed(1),musculo:+(30.1+1.6*t).toFixed(1),visceral:Math.round(12-3*t),metabolismo:Math.round(1830-22*t),idade:Math.round(49-4*t),imc:null,obs:''})}
  [[0,104,96,108,106,36,61,40],[6,100,92.5,106,105,36.5,60,40],[12,96.5,89,104.5,104,37,59.5,40.5]].forEach(([wk,...v])=>{const d=new Date(start+wk*7*864e5);
-  S.medidas.push({id:uid(),ex:1,data:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,...Object.fromEntries(MED.map((m,j)=>[m.k,v[j]]))})});
- if(!S.perfil.altura)S.perfil={altura:176,metaPeso:84,metaGordura:25,ex:1};save();renderAll()}
+  S.medidas.push({id:uid(),ex:1,u:Date.now(),data:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,...Object.fromEntries(MED.map((m,j)=>[m.k,v[j]]))})});
+ if(!S.perfil.altura){S.perfil={altura:176,metaPeso:84,metaGordura:25,ex:1};S.perfilU=Date.now()}save();renderAll()}
 let tt;function toast(msg,undo){clearTimeout(tt);const b=$('#toastBox');b.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button>Desfazer</button>':''}</div>`;
  if(undo)b.querySelector('button').onclick=()=>{undo();b.innerHTML=''};tt=setTimeout(()=>b.innerHTML='',undo?6000:2600)}
 const VIEWS=['painel','registrar','medidas','historico','perfil'];
@@ -360,7 +432,7 @@ $('#installBtn').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{navigator.storage?.persist?.()}catch(e){}
 
-load().then(v=>{if(v)S={...DEF,...v};resetPes();resetMed();renderAll()});
+load().then(v=>{if(v)S={...DEF,...v,apagados:v.apagados||{}};resetPes();resetMed();renderAll();setSync(G.on?(G.token?'busy':'pending'):'idle');if(G.on)sync(false)});
 }
 </script>
 </body>
