@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minha evolução</title>
+<meta name="claude:search" content="Aplicativo pessoal para registrar as medições de uma balança de bioimpedância e acompanhar a evolução. A pessoa digita peso, gordura corporal, músculo esquelético, gordura visceral, metabolismo basal, idade corporal e medidas com fita, e vê painel com variações e gráficos de linha. Visual limpo em branco, verde esmeralda e rosa claro, como um rastreador de saúde ou diário de pesagens.">
+<meta name="theme-color" content="#007a4d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo e clínico, como um diário de saúde bem cuidado
+   IDEA: rótulo de farmácia — blocos retangulares chapados, números grandes
+   PICTURE: o número atual enorme no bloco verde + gráfico de evolução
+   COLOUR/TYPE: branco, esmeralda #007a4d, rosa #ffd6e0, preto; Schibsted Grotesk
+   LAYOUT: coluna única de app, navegação inferior fixa */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#111,#e9f5ef);--mute:light-dark(#5d6b65,#9db3a8);--line:light-dark(#e3e8e5,#173326);--em:#007a4d;--em2:light-dark(#00a86b,#2fd08e);--pink:light-dark(#ffd6e0,#3a1d27);--pinkink:light-dark(#5a1c30,#ffd6e0);--card:light-dark(#f5f8f6,#0a2017);--bad:light-dark(#c2255c,#ff7aa2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance}h2{font-size:26px;font-weight:800}h3{font-size:17px;font-weight:600}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}.mute{color:var(--mute)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--em2);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--em);color:#fff;font-weight:600}.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.ghost{background:none;color:var(--em2);padding:0 8px}
+.good{color:var(--em2)}.bad{color:var(--bad)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:calc(12px + env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}.logo i{width:28px;height:28px;border-radius:7px;background:var(--em);display:grid;place-items:center}
+</style>
+<header><div class="wrap"><div class="logo"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/></svg></i>Minha evolução</div><button class="btn ghost" id="installBtn" hidden>Instalar app</button></div></header>
+
+<style>
+.view{display:none;padding:18px 0 28px}.view.on{display:block}
+.hero{background:var(--em);color:#fff;border-radius:16px;padding:20px;display:grid;gap:6px}
+.hero .big{font-size:clamp(48px,14vw,72px);font-weight:800;line-height:1}.hero .big small{font-size:22px;font-weight:600;margin-left:4px}
+.hero .row{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;opacity:.95}
+.bar{height:10px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:8px}.bar b{display:block;height:100%;background:#ffd6e0;border-radius:6px}
+.title{font-size:clamp(24px,6vw,32px);font-weight:800;margin:4px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:2px}
+.card .l{font-size:13px;color:var(--mute)}.card .v{font-size:24px;font-weight:800}.card .v small{font-size:14px;font-weight:600;margin-left:3px;color:var(--mute)}.card .d{font-size:13px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chip{flex:none;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:none;font-size:14px}.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fig{position:relative;height:260px;margin:4px 0 8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.note{background:var(--pink);color:var(--pinkink);border-radius:12px;padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.empty{text-align:center;padding:40px 10px;display:grid;gap:14px;justify-items:center}
+</style>
+<main class="wrap">
+<section class="view" id="v-painel"></section>
+
+<style>
+form{display:grid;gap:14px}
+.f2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}label span{font-weight:400;color:var(--mute);font-size:13px}
+input,select,textarea{min-height:48px;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
+input.big{font-size:28px;font-weight:800;min-height:64px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.err{color:var(--bad);font-size:14px;min-height:1em}
+.tip{font-size:14px;color:var(--mute);border-left:3px solid var(--em2);padding-left:10px}
+</style>
+<section class="view" id="v-registrar">
+<h2 id="regTitle">Nova pesagem</h2>
+<p class="tip">Meça sempre no mesmo horário, de preferência pela manhã, em jejum e depois de ir ao banheiro. O que vale é a tendência.</p>
+<form id="fPes" novalidate>
+<label>Data e hora<input type="datetime-local" name="data" required></label>
+<label>Peso (kg)<input class="big" name="peso" inputmode="decimal" placeholder="0,0" autocomplete="off"></label>
+<div class="f2">
+<label>Gordura corporal (%)<input name="gordura" inputmode="decimal" placeholder="ex.: 28,4"></label>
+<label>Músculo esquelético (%)<input name="musculo" inputmode="decimal" placeholder="ex.: 31,2"></label>
+<label>Gordura visceral<span>nível 1 a 30</span><input name="visceral" inputmode="numeric" placeholder="ex.: 9"></label>
+<label>Metabolismo basal<span>kcal</span><input name="metabolismo" inputmode="numeric" placeholder="ex.: 1780"></label>
+<label>Idade corporal<span>anos</span><input name="idade" inputmode="numeric" placeholder="ex.: 42"></label>
+<label>IMC<span>vazio = calculado pela altura</span><input name="imc" inputmode="decimal" placeholder="auto"></label>
+</div>
+<label>Observação<span>opcional</span><input name="obs" maxlength="140" placeholder="ex.: depois de viagem"></label>
+<p class="err" id="errPes"></p>
+<div class="actions"><button class="btn" type="submit">Salvar pesagem</button><button class="btn alt" type="button" id="cancelPes" hidden>Cancelar edição</button></div>
+</form>
+</section>
+
+<section class="view" id="v-medidas">
+<h2 id="medTitle">Medidas com fita</h2>
+<p class="tip">Use a fita sempre no mesmo ponto do corpo e do mesmo lado. A cada 2 a 4 semanas já basta.</p>
+<form id="fMed" novalidate>
+<label>Data<input type="date" name="data" required></label>
+<div class="f2" id="medFields"></div>
+<p class="err" id="errMed"></p>
+<div class="actions"><button class="btn" type="submit">Salvar medidas</button><button class="btn alt" type="button" id="cancelMed" hidden>Cancelar edição</button></div>
+</form>
+<div id="medPainel" style="margin-top:28px"></div>
+</section>
+
+<style>
+.list{display:grid;gap:8px;margin:10px 0 24px;padding:0;list-style:none}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.item .t{font-weight:600}.item .s{font-size:13px;color:var(--mute);grid-column:1}.item .a{grid-row:1/3;grid-column:2;display:flex;gap:2px}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;z-index:20;max-width:92vw;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.toast button{background:none;border:0;color:var(--em2);font-weight:800;min-height:36px}
+</style>
+<section class="view" id="v-historico"><h2>Histórico</h2><div id="histBox"></div></section>
+
+<section class="view" id="v-perfil">
+<h2>Perfil e metas</h2>
+<form id="fPerf" novalidate style="margin-top:14px">
+<div class="f2">
+<label>Nome<input name="nome" autocomplete="given-name"></label>
+<label>Sexo<select name="sexo"><option value="">—</option><option value="M">Masculino</option><option value="F">Feminino</option></select></label>
+<label>Nascimento<input type="date" name="nasc"></label>
+<label>Altura (cm)<input name="altura" inputmode="numeric" placeholder="ex.: 175"></label>
+<label>Meta de peso (kg)<input name="metaPeso" inputmode="decimal"></label>
+<label>Meta de gordura (%)<input name="metaGordura" inputmode="decimal"></label>
+</div>
+<div class="actions"><button class="btn" type="submit">Salvar perfil</button></div>
+</form>
+<h2 style="margin-top:32px">Backup dos dados</h2>
+<p class="mute" style="font-size:15px">Os dados ficam só neste aparelho. Faça um backup de vez em quando: se o navegador for limpo, é ele que recupera o histórico.</p>
+<div class="actions">
+<button class="btn" id="bJson">Baixar backup (JSON)</button><button class="btn alt" id="cJson">Copiar backup</button>
+<button class="btn alt" id="bCsv">Baixar CSV para Excel</button><button class="btn alt" id="cCsv">Copiar CSV</button>
+</div>
+<form id="fImp" style="margin-top:16px">
+<label>Restaurar de arquivo de backup<input type="file" id="impFile" accept=".json,application/json"></label>
+<details><summary class="mute" style="cursor:pointer;min-height:44px;display:flex;align-items:center">ou colar o texto do backup</summary>
+<textarea id="impTxt" rows="4" placeholder='{"perfil":…}'></textarea><button class="btn alt" type="button" id="impPaste" style="margin-top:8px">Restaurar do texto</button></details>
+<p class="err" id="errImp"></p>
+</form>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding:0 4px}
+nav a{display:grid;justify-items:center;gap:2px;padding:8px 0 10px;color:var(--mute);text-decoration:none;font-size:12px;min-height:60px}
+nav a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{color:var(--em2);font-weight:600}
+</style>
+<nav><div class="wrap">
+<a href="#painel" data-v="painel"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8"/><path d="M3 21h18"/></svg>Painel</a>
+<a href="#registrar" data-v="registrar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Pesagem</a>
+<a href="#medidas" data-v="medidas"><svg viewBox="0 0 24 24"><rect x="2" y="8" width="20" height="8" rx="2"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>Medidas</a>
+<a href="#historico" data-v="historico"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Histórico</a>
+<a href="#perfil" data-v="perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</a>
+</div></nav>
+<div id="toastBox"></div>
+
+<script>
+{
+const M=[
+ {k:'peso',l:'Peso',u:'kg',d:1,g:-1},
+ {k:'gordura',l:'Gordura corporal',u:'%',d:1,g:-1},
+ {k:'gorduraKg',l:'Massa gorda',u:'kg',d:1,g:-1},
+ {k:'magraKg',l:'Massa magra',u:'kg',d:1,g:1},
+ {k:'musculo',l:'Músculo esquelético',u:'%',d:1,g:1},
+ {k:'musculoKg',l:'Músculo (kg)',u:'kg',d:1,g:1},
+ {k:'visceral',l:'Gordura visceral',u:'nível',d:0,g:-1},
+ {k:'metabolismo',l:'Metabolismo basal',u:'kcal',d:0,g:1},
+ {k:'idade',l:'Idade corporal',u:'anos',d:0,g:-1},
+ {k:'imc',l:'IMC',u:'',d:1,g:-1}];
+const MED=[
+ {k:'cintura',l:'Cintura',g:-1},{k:'abdomen',l:'Abdômen',g:-1},{k:'quadril',l:'Quadril',g:-1},{k:'peito',l:'Peito',g:0},
+ {k:'braco',l:'Braço',g:0},{k:'coxa',l:'Coxa',g:0},{k:'panturrilha',l:'Panturrilha',g:0}];
+const RANGE={peso:[10,300],gordura:[5,75],musculo:[5,50],visceral:[1,30],metabolismo:[385,3999],idade:[18,80],imc:[7,90]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:n};
+const fmt=(v,d=1)=>v==null||isNaN(v)?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pad=n=>String(n).padStart(2,'0');
+const nowLocal=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const toDate=s=>new Date(s.length===10?s+'T12:00':s);
+const dShort=s=>toDate(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).replace('.','');
+const dLong=s=>toDate(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}).replace('.','');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- armazenamento: IndexedDB com reserva em localStorage ---------- */
+const DEF={perfil:{},pesagens:[],medidas:[]};
+let S=structuredClone(DEF);
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('minha-evolucao',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function load(){
+ try{const d=await idb();const v=await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});if(v)return v}catch(e){}
+ try{const v=localStorage.getItem('minha-evolucao');if(v)return JSON.parse(v)}catch(e){}
+ return null}
+async function save(){
+ const v=JSON.parse(JSON.stringify(S));
+ try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,'state');t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+ catch(e){try{localStorage.setItem('minha-evolucao',JSON.stringify(v))}catch(e2){toast('Não foi possível salvar neste navegador.')}}}
+
+/* ---------- cálculos ---------- */
+function enrich(p){const o={...p};const al=num(S.perfil.altura);
+ if(o.imc==null&&o.peso&&al)o.imc=+(o.peso/((al/100)**2)).toFixed(1);
+ if(o.peso&&o.gordura!=null){o.gorduraKg=o.peso*o.gordura/100;o.magraKg=o.peso-o.gorduraKg}
+ if(o.peso&&o.musculo!=null)o.musculoKg=o.peso*o.musculo/100;return o}
+const pes=()=>[...S.pesagens].sort((a,b)=>a.data.localeCompare(b.data)).map(enrich);
+const meds=()=>[...S.medidas].sort((a,b)=>a.data.localeCompare(b.data));
+const firstWith=(arr,k)=>arr.find(p=>p[k]!=null);
+const lastWith=(arr,k,before)=>{for(let i=(before??arr.length)-1;i>=0;i--)if(arr[i][k]!=null)return arr[i];return null};
+function delta(cur,ref,m,unit=m.u){if(cur==null||ref==null)return'';const d=cur-ref;if(Math.abs(d)<(m.d===0?.5:.05))return`<span class="mute">sem mudança</span>`;
+ const cls=m.g===0?'mute':(d*m.g>0?'good':'bad');return`<span class="${cls} num">${d>0?'▲ +':'▼ −'}${fmt(Math.abs(d),m.d??1)} ${unit}</span>`}
+const viscClass=v=>v==null?'':v<=9?'normal':v<=14?'alto':'muito alto';
+const imcClass=v=>v==null?'':v<18.5?'abaixo do peso':v<25?'normal':v<30?'sobrepeso':'obesidade';
+
+/* ---------- gráfico SVG ---------- */
+let redraws=[];
+function chart(box,pts,{u='',d=1,goal=null}={}){
+ const svg=box.querySelector('svg'),gid='ga'+box.id;
+ const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  if(pts.length<1){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">Sem dados neste período</text>`;return}
+  const L=44,R=14,T=14,B=28;const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);if(goal!=null)ys.push(goal);
+  let x0=Math.min(...xs),x1=Math.max(...xs);if(x0===x1){x0-=864e5;x1+=864e5}
+  let y0=Math.min(...ys),y1=Math.max(...ys);const sp=(y1-y0)||Math.max(1,Math.abs(y1)*.05);y0-=sp*.15;y1+=sp*.15;
+  const X=x=>L+(x-x0)/(x1-x0)*(W-L-R),Y=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);
+  let g='';for(let i=0;i<=3;i++){const v=y0+(y1-y0)*i/3,yy=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="currentColor" opacity=".1"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${fmt(v,d)}</text>`}
+  const line=pts.map((p,i)=>`${i?'L':'M'}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join('');
+  const area=`${line}L${X(pts.at(-1).x)},${H-B}L${X(pts[0].x)},${H-B}Z`;
+  const gl=goal!=null?`<line x1="${L}" x2="${W-R}" y1="${Y(goal)}" y2="${Y(goal)}" stroke="#ff7aa2" stroke-dasharray="5 5" stroke-width="1.5"/><text x="${W-R}" y="${Y(goal)-6}" text-anchor="end" font-size="11" fill="#ff7aa2">meta ${fmt(goal,d)}</text>`:'';
+  const dots=W>420||pts.length<20?pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="3" fill="var(--em2)"/>`).join(''):'';
+  const lp=pts.at(-1),f=new Date(x0),l=new Date(x1),o={day:'2-digit',month:'short'};
+  svg.innerHTML=`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00a86b" stop-opacity=".28"/><stop offset="1" stop-color="#00a86b" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#${gid})"/>${gl}<path d="${line}" fill="none" stroke="var(--em2)" stroke-width="2.5" stroke-linejoin="round"/>${dots}<circle cx="${X(lp.x)}" cy="${Y(lp.y)}" r="6" fill="var(--em2)" stroke="var(--bg)" stroke-width="2"/>
+  <text x="${L}" y="${H-8}" font-size="11" fill="currentColor" opacity=".6">${f.toLocaleDateString('pt-BR',o).replace('.','')}</text><text x="${W-R}" y="${H-8}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${l.toLocaleDateString('pt-BR',o).replace('.','')}</text>`};
+ redraws.push(draw);draw()}
+const ro=new ResizeObserver(()=>redraws.forEach(f=>f()));ro.observe(document.body);
+
+/* ---------- painel ---------- */
+let selM='peso',selP=90,selMed='cintura';
+function renderPainel(){
+ const el=$('#v-painel'),A=pes();redraws=redraws.filter(f=>!f.painel);
+ if(!A.length){el.innerHTML=`<div class="empty"><h2>Comece pela primeira pesagem</h2><p class="mute">Suba na balança, anote os números do visor e registre aqui. O painel mostra sua evolução a partir da segunda medição.</p><a class="btn" href="#registrar" style="display:inline-grid;place-items:center;text-decoration:none">Registrar pesagem</a><button class="btn alt" id="demo">Ver com dados de exemplo</button></div>`;
+  $('#demo').onclick=demo;return}
+ const cur=A.at(-1),first=A[0],prev=A.length>1?A.at(-2):null,P=S.perfil;
+ const lost=first.peso-cur.peso,fatLost=(first.gorduraKg!=null&&cur.gorduraKg!=null)?first.gorduraKg-cur.gorduraKg:null;
+ let title=A.length<2?`Primeira pesagem registrada em ${dShort(cur.data)}`:
+  `${lost>=0?'Você perdeu':'Você ganhou'} ${fmt(Math.abs(lost))} kg${fatLost!=null?`, com ${fatLost>=0?'−':'+'}${fmt(Math.abs(fatLost))} kg de gordura`:''} desde ${dShort(first.data)}`;
+ const meta=num(P.metaPeso);let bar='';
+ if(meta!=null&&first.peso!==meta){const pr=Math.max(0,Math.min(1,(first.peso-cur.peso)/(first.peso-meta)));bar=`<div class="bar" role="progressbar" aria-valuenow="${Math.round(pr*100)}" aria-valuemin="0" aria-valuemax="100"><b style="width:${pr*100}%"></b></div><div class="row"><span>${Math.round(pr*100)}% da meta de ${fmt(meta)} kg</span><span class="num">faltam ${fmt(Math.max(0,Math.abs(cur.peso-meta)))} kg</span></div>`}
+ const wDelta=(r)=>{if(!r)return'—';const d=cur.peso-r.peso;return`${d>0?'+':d<0?'−':''}${fmt(Math.abs(d))} kg`};
+ const ex=S.pesagens.some(p=>p.ex)?`<div class="note"><span>Você está vendo dados de exemplo.</span><button class="btn alt" id="clrDemo" style="min-height:36px">Apagar exemplo</button></div>`:'';
+ const cards=M.filter(m=>m.k!=='peso').map(m=>{const v=cur[m.k];if(v==null)return'';const pr=prev&&lastWith(A,m.k,A.length-1);
+  const extra=m.k==='visceral'?` · ${viscClass(v)}`:m.k==='imc'?` · ${imcClass(v)}`:'';
+  return`<div class="card"><span class="l">${m.l}${extra}</span><span class="v num">${fmt(v,m.d)}<small>${m.u}</small></span><span class="d">${pr?delta(v,pr[m.k],m):'<span class="mute">primeiro registro</span>'}</span></div>`}).join('');
+ const avail=M.filter(m=>A.some(p=>p[m.k]!=null));if(!avail.find(m=>m.k===selM))selM='peso';
+ el.innerHTML=`${ex}<h1 class="title">${esc(title)}</h1>
+ <div class="hero"><span>Peso em ${dLong(cur.data)}</span><span class="big num">${fmt(cur.peso)}<small>kg</small></span>
+ <div class="row"><span class="num">vs. anterior: ${wDelta(prev)}</span><span class="num">vs. início: ${A.length>1?wDelta(first):'—'}</span></div>${bar}</div>
+ <div class="grid">${cards}</div>
+ <h3 style="margin-top:8px">Evolução</h3>
+ <div class="chips" id="chM">${avail.map(m=>`<button class="chip${m.k===selM?' on':''}" data-k="${m.k}">${m.l}</button>`).join('')}</div>
+ <div class="chips" id="chP">${[[30,'30 dias'],[90,'90 dias'],[365,'1 ano'],[0,'Tudo']].map(([v,l])=>`<button class="chip${v===selP?' on':''}" data-p="${v}">${l}</button>`).join('')}</div>
+ <div class="fig" id="figP"><svg role="img" aria-label="Gráfico de evolução"></svg></div>
+ <p class="mute" style="font-size:13px">Valores de bioimpedância são estimativas. Compare tendências de semanas, não de um dia para o outro.</p>`;
+ const m=M.find(x=>x.k===selM),lim=selP?Date.now()-selP*864e5:0;
+ const pts=A.filter(p=>p[m.k]!=null&&toDate(p.data)>=lim).map(p=>({x:+toDate(p.data),y:p[m.k]}));
+ const goal=m.k==='peso'?meta:m.k==='gordura'?num(P.metaGordura):null;
+ chart($('#figP'),pts,{u:m.u,d:m.d,goal});redraws.at(-1).painel=1;
+ $('#chM').onclick=e=>{const b=e.target.closest('[data-k]');if(b){selM=b.dataset.k;renderPainel()}};
+ $('#chP').onclick=e=>{const b=e.target.closest('[data-p]');if(b){selP=+b.dataset.p;renderPainel()}};
+ if($('#clrDemo'))$('#clrDemo').onclick=()=>{S.pesagens=S.pesagens.filter(p=>!p.ex);S.medidas=S.medidas.filter(p=>!p.ex);if(S.perfil.ex)S.perfil={};save();renderAll()}}
+
+/* ---------- registrar pesagem ---------- */
+let editPes=null;const fP=$('#fPes');
+function resetPes(){fP.reset();fP.data.value=nowLocal();editPes=null;$('#regTitle').textContent='Nova pesagem';$('#cancelPes').hidden=true;$('#errPes').textContent=''}
+fP.onsubmit=e=>{e.preventDefault();const o={data:fP.data.value};let err='';
+ for(const k of ['peso','gordura','musculo','visceral','metabolismo','idade','imc']){const v=num(fP[k].value);if(v!=null&&(v<RANGE[k][0]||v>RANGE[k][1]))err=`Confira o valor de ${fP[k].closest('label').firstChild.textContent.trim().toLowerCase()}.`;o[k]=v}
+ if(!o.data)err='Informe a data.';if(o.peso==null)err='Informe o peso.';
+ if(err){$('#errPes').textContent=err;return}
+ o.obs=fP.obs.value.trim();
+ if(editPes){const i=S.pesagens.findIndex(p=>p.id===editPes);S.pesagens[i]={...S.pesagens[i],...o}}else S.pesagens.push({id:uid(),...o});
+ const was=editPes;save();resetPes();toast(was?'Pesagem atualizada.':'Pesagem salva.');location.hash='#painel';renderAll()};
+$('#cancelPes').onclick=()=>{resetPes();location.hash='#historico'};
+function startEditPes(id){const p=S.pesagens.find(x=>x.id===id);if(!p)return;resetPes();editPes=id;
+ for(const k of ['data','peso','gordura','musculo','visceral','metabolismo','idade','imc','obs'])fP[k].value=p[k]==null?'':(typeof p[k]==='number'?String(p[k]).replace('.',','):p[k]);
+ $('#regTitle').textContent='Editar pesagem';$('#cancelPes').hidden=false;location.hash='#registrar'}
+
+/* ---------- medidas ---------- */
+let editMed=null;const fM=$('#fMed');
+$('#medFields').innerHTML=MED.map(m=>`<label>${m.l}<span>cm</span><input name="${m.k}" inputmode="decimal"></label>`).join('');
+function resetMed(){fM.reset();fM.data.value=nowLocal().slice(0,10);editMed=null;$('#medTitle').textContent='Medidas com fita';$('#cancelMed').hidden=true;$('#errMed').textContent=''}
+fM.onsubmit=e=>{e.preventDefault();const o={data:fM.data.value};let any=false,err='';
+ for(const m of MED){const v=num(fM[m.k].value);if(v!=null){any=true;if(v<10||v>250)err=`Confira a medida de ${m.l.toLowerCase()}.`}o[m.k]=v}
+ if(!any)err='Preencha ao menos uma medida.';if(!o.data)err='Informe a data.';if(err){$('#errMed').textContent=err;return}
+ if(editMed){const i=S.medidas.findIndex(p=>p.id===editMed);S.medidas[i]={...S.medidas[i],...o}}else S.medidas.push({id:uid(),...o});
+ const was=editMed;save();resetMed();toast(was?'Medidas atualizadas.':'Medidas salvas.');renderAll()};
+$('#cancelMed').onclick=()=>{resetMed();location.hash='#historico'};
+function startEditMed(id){const p=S.medidas.find(x=>x.id===id);if(!p)return;resetMed();editMed=id;fM.data.value=p.data;
+ for(const m of MED)fM[m.k].value=p[m.k]==null?'':String(p[m.k]).replace('.',',');$('#medTitle').textContent='Editar medidas';$('#cancelMed').hidden=false;location.hash='#medidas';scrollTo(0,0)}
+function renderMedPainel(){const el=$('#medPainel'),A=meds();redraws=redraws.filter(f=>!f.med);
+ if(!A.length){el.innerHTML='';return}
+ const cur=A.at(-1),first=A[0];
+ const cards=MED.map(m=>{const v=cur[m.k]!=null?cur[m.k]:null;const ref=lastWith(A,m.k,A.length-1);const f0=firstWith(A,m.k);if(v==null)return'';
+  return`<div class="card"><span class="l">${m.l}</span><span class="v num">${fmt(v)}<small>cm</small></span><span class="d">${ref?delta(v,ref[m.k],m,'cm'):''}</span>${f0&&f0!==cur?`<span class="d mute num">início: ${fmt(f0[m.k])} cm</span>`:''}</div>`}).join('');
+ const rcq=cur.cintura&&cur.quadril?cur.cintura/cur.quadril:null;
+ const avail=MED.filter(m=>A.some(p=>p[m.k]!=null));if(!avail.find(m=>m.k===selMed))selMed=avail[0].k;
+ el.innerHTML=`<h2>Últimas medidas · ${dShort(cur.data)}</h2><div class="grid">${cards}${rcq?`<div class="card"><span class="l">Relação cintura/quadril</span><span class="v num">${fmt(rcq,2)}</span></div>`:''}</div>
+ <div class="chips" id="chMed">${avail.map(m=>`<button class="chip${m.k===selMed?' on':''}" data-k="${m.k}">${m.l}</button>`).join('')}</div>
+ <div class="fig" id="figM"><svg role="img" aria-label="Gráfico de medidas"></svg></div>`;
+ chart($('#figM'),A.filter(p=>p[selMed]!=null).map(p=>({x:+toDate(p.data),y:p[selMed]})),{u:'cm',d:1});redraws.at(-1).med=1;
+ $('#chMed').onclick=e=>{const b=e.target.closest('[data-k]');if(b){selMed=b.dataset.k;renderMedPainel()}}}
+
+/* ---------- histórico ---------- */
+const icoE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const icoD='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+function renderHist(){const A=pes().reverse(),B=meds().reverse();
+ const pi=A.map(p=>`<li class="item"><span class="t num">${fmt(p.peso)} kg · ${dLong(p.data)}</span><span class="s">${[p.gordura!=null&&`gord. ${fmt(p.gordura)}%`,p.musculo!=null&&`músc. ${fmt(p.musculo)}%`,p.visceral!=null&&`visc. ${p.visceral}`,p.metabolismo!=null&&`${p.metabolismo} kcal`].filter(Boolean).join(' · ')}${p.obs?' · '+esc(p.obs):''}</span><span class="a"><button class="btn ghost" aria-label="Editar" data-e="${esc(p.id)}">${icoE}</button><button class="btn ghost" aria-label="Excluir" data-d="${esc(p.id)}">${icoD}</button></span></li>`).join('');
+ const mi=B.map(p=>`<li class="item"><span class="t">${dLong(p.data)}</span><span class="s">${MED.filter(m=>p[m.k]!=null).map(m=>`${m.l.toLowerCase()} ${fmt(p[m.k])}`).join(' · ')}</span><span class="a"><button class="btn ghost" aria-label="Editar" data-em="${esc(p.id)}">${icoE}</button><button class="btn ghost" aria-label="Excluir" data-dm="${esc(p.id)}">${icoD}</button></span></li>`).join('');
+ $('#histBox').innerHTML=`<h3 style="margin-top:14px">Pesagens (${A.length})</h3>${pi?`<ul class="list">${pi}</ul>`:'<p class="mute">Nenhuma pesagem ainda.</p>'}<h3>Medidas (${B.length})</h3>${mi?`<ul class="list">${mi}</ul>`:'<p class="mute">Nenhuma medida ainda.</p>'}`}
+$('#histBox').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.e)startEditPes(d.e);if(d.em)startEditMed(d.em);
+ if(d.d||d.dm){const list=d.d?'pesagens':'medidas',id=d.d||d.dm,i=S[list].findIndex(x=>x.id===id);if(i<0)return;const [it]=S[list].splice(i,1);save();renderAll();
+  toast('Registro excluído.',()=>{S[list].splice(i,0,it);save();renderAll()})}};
+
+/* ---------- perfil e backup ---------- */
+const fF=$('#fPerf');
+function fillPerf(){for(const k of ['nome','sexo','nasc','altura','metaPeso','metaGordura'])fF[k].value=S.perfil[k]??''}
+fF.onsubmit=e=>{e.preventDefault();const p={};for(const k of ['nome','sexo','nasc'])p[k]=fF[k].value.trim();for(const k of ['altura','metaPeso','metaGordura'])p[k]=num(fF[k].value);
+ S.perfil=p;save();toast('Perfil salvo.');renderAll()};
+const backup=()=>JSON.stringify({app:'minha-evolucao',versao:1,exportado:new Date().toISOString(),...S},null,1);
+function csv(){const h=['data','peso_kg','gordura_pct','gordura_kg','massa_magra_kg','musculo_pct','musculo_kg','visceral','metabolismo_kcal','idade_corporal','imc','obs'];
+ const f=(v,d=1)=>v==null?'':String(+v.toFixed(d)).replace('.',',');
+ const rows=pes().map(p=>[p.data.replace('T',' '),f(p.peso),f(p.gordura),f(p.gorduraKg),f(p.magraKg),f(p.musculo),f(p.musculoKg),f(p.visceral,0),f(p.metabolismo,0),f(p.idade,0),f(p.imc),'"'+(p.obs||'').replace(/"/g,'""')+'"'].join(';'));
+ const mh=['data',...MED.map(m=>m.k+'_cm')],mr=meds().map(p=>[p.data,...MED.map(m=>f(p[m.k]))].join(';'));
+ return'﻿'+[h.join(';'),...rows,'','MEDIDAS',mh.join(';'),...mr].join('\r\n')}
+function download(txt,name,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);toast('Arquivo gerado. Se nada baixar, use o botão Copiar.')}catch(e){toast('Download indisponível aqui. Use o botão Copiar.')}}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copiado.')}catch(e){toast('Não foi possível copiar neste navegador.')}}
+const stamp=()=>nowLocal().slice(0,10);
+$('#bJson').onclick=()=>download(backup(),`minha-evolucao-${stamp()}.json`,'application/json');
+$('#cJson').onclick=()=>copy(backup());
+$('#bCsv').onclick=()=>download(csv(),`minha-evolucao-${stamp()}.csv`,'text/csv;charset=utf-8');
+$('#cCsv').onclick=()=>copy(csv());
+function restore(txt){try{const o=JSON.parse(txt);if(!Array.isArray(o.pesagens)||!Array.isArray(o.medidas))throw 0;
+  S={perfil:o.perfil||{},pesagens:o.pesagens,medidas:o.medidas};save();renderAll();$('#errImp').textContent='';toast(`Backup restaurado: ${S.pesagens.length} pesagens.`)}
+ catch(e){$('#errImp').textContent='Esse arquivo não parece um backup deste app.'}}
+$('#impFile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(restore);e.target.value=''};
+$('#impPaste').onclick=()=>restore($('#impTxt').value);
+
+/* ---------- exemplo, toast, navegação ---------- */
+function demo(){const n=13,start=Date.now()-(n-1)*7*864e5;
+ for(let i=0;i<n;i++){const t=i/(n-1),w=+(94.2-6.1*t+Math.sin(i*1.7)*.4).toFixed(1),d=new Date(start+i*7*864e5);
+  S.pesagens.push({id:uid(),ex:1,data:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T07:10`,peso:w,gordura:+(31.8-3.9*t+Math.sin(i)*.3).toFixed(1),musculo:+(30.1+1.6*t).toFixed(1),visceral:Math.round(12-3*t),metabolismo:Math.round(1830-22*t),idade:Math.round(49-4*t),imc:null,obs:''})}
+ [[0,104,96,108,106,36,61,40],[6,100,92.5,106,105,36.5,60,40],[12,96.5,89,104.5,104,37,59.5,40.5]].forEach(([wk,...v])=>{const d=new Date(start+wk*7*864e5);
+  S.medidas.push({id:uid(),ex:1,data:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,...Object.fromEntries(MED.map((m,j)=>[m.k,v[j]]))})});
+ if(!S.perfil.altura)S.perfil={altura:176,metaPeso:84,metaGordura:25,ex:1};save();renderAll()}
+let tt;function toast(msg,undo){clearTimeout(tt);const b=$('#toastBox');b.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button>Desfazer</button>':''}</div>`;
+ if(undo)b.querySelector('button').onclick=()=>{undo();b.innerHTML=''};tt=setTimeout(()=>b.innerHTML='',undo?6000:2600)}
+const VIEWS=['painel','registrar','medidas','historico','perfil'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'painel';
+ for(const s of VIEWS)document.getElementById('v-'+s).classList.toggle('on',s===v);
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));scrollTo(0,0);requestAnimationFrame(()=>redraws.forEach(f=>f()))}
+function renderAll(){renderPainel();renderMedPainel();renderHist();fillPerf();route()}
+addEventListener('hashchange',route);
+
+let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#installBtn').hidden=false});
+$('#installBtn').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#installBtn').hidden=true};
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{navigator.storage?.persist?.()}catch(e){}
+
+load().then(v=>{if(v)S={...DEF,...v};resetPes();resetMed();renderAll()});
+}
+</script>
+</body>
+</html>
