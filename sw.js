@@ -1,6 +1,6 @@
 // Service worker: guarda o app para funcionar offline.
 // Ao mudar o app, aumente a versão abaixo para os aparelhos baixarem a nova.
-const CACHE = 'minha-evolucao-v3';
+const CACHE = 'minha-evolucao-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

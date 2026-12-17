@@ -53,6 +53,20 @@ header .wrap{display:flex;align-items:center;gap:12px;justify-content:space-betw
 .fig{position:relative;height:260px;margin:4px 0 8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .note{background:var(--pink);color:var(--pinkink);border-radius:12px;padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
 .empty{text-align:center;padding:40px 10px;display:grid;gap:14px;justify-items:center}
+.en{font-size:11px;letter-spacing:.02em;color:var(--mute);font-weight:600}
+.tag{display:inline-flex;align-items:center;gap:5px;width:fit-content;font-size:12px;font-weight:600;padding:2px 9px;border-radius:10px;white-space:nowrap}
+.t-good{background:color-mix(in srgb,var(--em2) 18%,transparent);color:var(--em2)}
+.t-warn{background:color-mix(in srgb,#f59f00 20%,transparent);color:light-dark(#9a5800,#ffc14d)}
+.t-bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.t-info{background:var(--line);color:var(--mute)}
+.ana{display:grid;gap:10px;margin:8px 0 22px}
+.ins{border:1px solid var(--line);border-radius:12px;padding:0;background:var(--bg)}
+.ins summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;min-height:56px}
+.ins summary::-webkit-details-marker{display:none}
+.ins summary .n{font-weight:600}.ins summary .s{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.ins .b{padding:0 14px 14px;display:grid;gap:8px;font-size:15px}.ins .b p{margin:0}.ins .b .k{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;font-size:15px}
+.sum ul{margin:0;padding-left:18px}
 </style>
 <main class="wrap">
 <section class="view" id="v-painel"></section>
@@ -72,14 +86,14 @@ input.big{font-size:28px;font-weight:800;min-height:64px}
 <p class="tip">Meça sempre no mesmo horário, de preferência pela manhã, em jejum e depois de ir ao banheiro. O que vale é a tendência.</p>
 <form id="fPes" novalidate>
 <label>Data e hora<input type="datetime-local" name="data" required></label>
-<label>Peso (kg)<input class="big" name="peso" inputmode="decimal" placeholder="0,0" autocomplete="off"></label>
+<label>Peso (kg)<span class="en">visor: WEIGHT</span><input class="big" name="peso" inputmode="decimal" placeholder="0,0" autocomplete="off"></label>
 <div class="f2">
-<label>Gordura corporal (%)<input name="gordura" inputmode="decimal" placeholder="ex.: 28,4"></label>
-<label>Músculo esquelético (%)<input name="musculo" inputmode="decimal" placeholder="ex.: 31,2"></label>
-<label>Gordura visceral<span>nível 1 a 30</span><input name="visceral" inputmode="numeric" placeholder="ex.: 9"></label>
-<label>Metabolismo basal<span>kcal</span><input name="metabolismo" inputmode="numeric" placeholder="ex.: 1780"></label>
-<label>Idade corporal<span>anos</span><input name="idade" inputmode="numeric" placeholder="ex.: 42"></label>
-<label>IMC<span>vazio = calculado pela altura</span><input name="imc" inputmode="decimal" placeholder="auto"></label>
+<label>Gordura corporal (%)<span class="en">visor: BODY FAT</span><input name="gordura" inputmode="decimal" placeholder="ex.: 28,4"></label>
+<label>Músculo esquelético (%)<span class="en">visor: SKELETAL MUSCLE</span><input name="musculo" inputmode="decimal" placeholder="ex.: 31,2"></label>
+<label>Gordura visceral<span class="en">visor: VISCERAL FAT · nível 1 a 30</span><input name="visceral" inputmode="numeric" placeholder="ex.: 9"></label>
+<label>Metabolismo em repouso<span class="en">visor: RESTING METABOLISM (RM) · kcal</span><input name="metabolismo" inputmode="numeric" placeholder="ex.: 1780"></label>
+<label>Idade corporal<span class="en">visor: BODY AGE · anos</span><input name="idade" inputmode="numeric" placeholder="ex.: 42"></label>
+<label>IMC<span class="en">visor: BMI · vazio = calculado pela altura</span><input name="imc" inputmode="decimal" placeholder="auto"></label>
 </div>
 <label>Observação<span>opcional</span><input name="obs" maxlength="140" placeholder="ex.: depois de viagem"></label>
 <p class="err" id="errPes"></p>
@@ -157,16 +171,16 @@ nav a.on{color:var(--em2);font-weight:600}
 <script>
 {
 const M=[
- {k:'peso',l:'Peso',u:'kg',d:1,g:-1},
- {k:'gordura',l:'Gordura corporal',u:'%',d:1,g:-1},
- {k:'gorduraKg',l:'Massa gorda',u:'kg',d:1,g:-1},
- {k:'magraKg',l:'Massa magra',u:'kg',d:1,g:1},
- {k:'musculo',l:'Músculo esquelético',u:'%',d:1,g:1},
- {k:'musculoKg',l:'Músculo (kg)',u:'kg',d:1,g:1},
- {k:'visceral',l:'Gordura visceral',u:'nível',d:0,g:-1},
- {k:'metabolismo',l:'Metabolismo basal',u:'kcal',d:0,g:1},
- {k:'idade',l:'Idade corporal',u:'anos',d:0,g:-1},
- {k:'imc',l:'IMC',u:'',d:1,g:-1}];
+ {k:'peso',l:'Peso',en:'WEIGHT',u:'kg',d:1,g:-1},
+ {k:'gordura',l:'Gordura corporal',en:'BODY FAT',u:'%',d:1,g:-1},
+ {k:'gorduraKg',l:'Massa gorda',en:'calculado',u:'kg',d:1,g:-1},
+ {k:'magraKg',l:'Massa magra',en:'calculado',u:'kg',d:1,g:1},
+ {k:'musculo',l:'Músculo esquelético',en:'SKELETAL MUSCLE',u:'%',d:1,g:1},
+ {k:'musculoKg',l:'Músculo (kg)',en:'calculado',u:'kg',d:1,g:1},
+ {k:'visceral',l:'Gordura visceral',en:'VISCERAL FAT',u:'nível',d:0,g:-1},
+ {k:'metabolismo',l:'Metabolismo em repouso',en:'RESTING METABOLISM',u:'kcal',d:0,g:1},
+ {k:'idade',l:'Idade corporal',en:'BODY AGE',u:'anos',d:0,g:-1},
+ {k:'imc',l:'IMC',en:'BMI',u:'',d:1,g:-1}];
 const MED=[
  {k:'cintura',l:'Cintura',g:-1},{k:'abdomen',l:'Abdômen',g:-1},{k:'quadril',l:'Quadril',g:-1},{k:'peito',l:'Peito',g:0},
  {k:'braco',l:'Braço',g:0},{k:'coxa',l:'Coxa',g:0},{k:'panturrilha',l:'Panturrilha',g:0}];
@@ -250,13 +264,14 @@ function renderPainel(){
  const wDelta=(r)=>{if(!r)return'—';const d=cur.peso-r.peso;return`${d>0?'+':d<0?'−':''}${fmt(Math.abs(d))} kg`};
  const ex=S.pesagens.some(p=>p.ex)?`<div class="note"><span>Você está vendo dados de exemplo.</span><button class="btn alt" id="clrDemo" style="min-height:36px">Apagar exemplo</button></div>`:'';
  const cards=M.filter(m=>m.k!=='peso').map(m=>{const v=cur[m.k];if(v==null)return'';const pr=prev&&lastWith(A,m.k,A.length-1);
-  const extra=m.k==='visceral'?` · ${viscClass(v)}`:m.k==='imc'?` · ${imcClass(v)}`:'';
-  return`<div class="card"><span class="l">${m.l}${extra}</span><span class="v num">${fmt(v,m.d)}<small>${m.u}</small></span><span class="d">${pr?delta(v,pr[m.k],m):'<span class="mute">primeiro registro</span>'}</span></div>`}).join('');
+  const c=classify(m.k,v,cur);
+  return`<div class="card"><span class="l">${m.l}</span><span class="en">${m.en}</span><span class="v num">${fmt(v,m.d)}<small>${m.u}</small></span>${c&&!c.falta?tag(c):''}<span class="d">${pr?delta(v,pr[m.k],m):'<span class="mute">primeiro registro</span>'}</span></div>`}).join('');
  const avail=M.filter(m=>A.some(p=>p[m.k]!=null));if(!avail.find(m=>m.k===selM))selM='peso';
  el.innerHTML=`${ex}<h1 class="title">${esc(title)}</h1>
- <div class="hero"><span>Peso em ${dLong(cur.data)}</span><span class="big num">${fmt(cur.peso)}<small>kg</small></span>
+ <div class="hero"><span>Peso <span style="opacity:.75;font-size:12px;font-weight:600">WEIGHT</span> em ${dLong(cur.data)}</span><span class="big num">${fmt(cur.peso)}<small>kg</small></span>
  <div class="row"><span class="num">vs. anterior: ${wDelta(prev)}</span><span class="num">vs. início: ${A.length>1?wDelta(first):'—'}</span></div>${bar}</div>
  <div class="grid">${cards}</div>
+ ${renderAnalise(A,cur)}
  <h3 style="margin-top:8px">Evolução</h3>
  <div class="chips" id="chM">${avail.map(m=>`<button class="chip${m.k===selM?' on':''}" data-k="${m.k}">${m.l}</button>`).join('')}</div>
  <div class="chips" id="chP">${[[30,'30 dias'],[90,'90 dias'],[365,'1 ano'],[0,'Tudo']].map(([v,l])=>`<button class="chip${v===selP?' on':''}" data-p="${v}">${l}</button>`).join('')}</div>
@@ -269,6 +284,74 @@ function renderPainel(){
  $('#chM').onclick=e=>{const b=e.target.closest('[data-k]');if(b){selM=b.dataset.k;renderPainel()}};
  $('#chP').onclick=e=>{const b=e.target.closest('[data-p]');if(b){selP=+b.dataset.p;renderPainel()}};
  if($('#clrDemo'))$('#clrDemo').onclick=()=>{const now=Date.now();for(const p of [...S.pesagens,...S.medidas])if(p.ex)S.apagados[p.id]=now;S.pesagens=S.pesagens.filter(p=>!p.ex);S.medidas=S.medidas.filter(p=>!p.ex);if(S.perfil.ex){S.perfil={};S.perfilU=now}save();renderAll()}}
+
+
+/* ---------- classificação e análise (referências: Omron HBF-514C, OMS, NICE) ---------- */
+const OMRON={
+ gordura:{F:[[20,39,21,33,39],[40,59,23,34,40],[60,79,24,36,42]],M:[[20,39,8,20,25],[40,59,11,22,28],[60,79,13,25,30]]},
+ musculo:{F:[[18,39,24.3,30.4,35.4],[40,59,24.1,30.2,35.2],[60,80,23.9,30.0,35.0]],M:[[18,39,33.3,39.4,44.1],[40,59,33.1,39.2,43.9],[60,80,32.9,39.0,43.7]]}};
+const SYM=['−','0','+','++'];
+function idadeEm(data){const n=S.perfil.nasc;if(!n)return null;const b=toDate(n),d=toDate(data);let a=d.getFullYear()-b.getFullYear();
+ if(d.getMonth()<b.getMonth()||(d.getMonth()===b.getMonth()&&d.getDate()<b.getDate()))a--;return a}
+const tag=(c)=>c?`<span class="tag t-${c.t}">${c.sym?c.sym+' ':''}${c.l}</span>`:'';
+/* devolve {i (nível), l (rótulo), t (tom), sym, faixa} ou {falta} */
+function classify(k,v,p){if(v==null)return null;const sx=S.perfil.sexo,age=p?idadeEm(p.data):null;
+ if(k==='gordura'||k==='musculo'){
+  if(!sx||age==null)return{falta:'Informe sexo e data de nascimento no Perfil para classificar.'};
+  const row=OMRON[k][sx].find(r=>age>=r[0]&&age<=r[1]);if(!row)return{falta:`A Omron classifica este item entre ${OMRON[k][sx][0][0]} e ${OMRON[k][sx].at(-1)[1]} anos.`};
+  const [,,a,b,c]=row,i=v<a?0:v<b?1:v<c?2:3,L=['Baixo','Normal','Alto','Muito alto'];
+  const T=k==='gordura'?['warn','good','warn','bad']:['warn','good','good','good'];
+  return{i,l:L[i],t:T[i],sym:SYM[i],faixa:`${fmt(a)}–${fmt(b-.1)}%`,ref:`Faixa normal para ${sx==='F'?'mulheres':'homens'} de ${row[0]} a ${row[1]} anos (Omron)`}}
+ if(k==='visceral'){const i=v<=9?1:v<=14?2:3;return{i,l:['','Normal','Alto','Muito alto'][i],t:['','good','warn','bad'][i],sym:SYM[i],ref:'Omron: 1 a 9 normal, 10 a 14 alto, 15 ou mais muito alto'}}
+ if(k==='imc'){const i=v<18.5?0:v<25?1:v<30?2:3;return{i,l:['Abaixo do peso','Normal','Sobrepeso','Obesidade'][i],t:['warn','good','warn','bad'][i],sym:SYM[i],faixa:'18,5–24,9',ref:'Faixa normal pela OMS'}}
+ if(k==='idade'){const real=p?idadeEm(p.data):null;if(real==null)return{falta:'Informe a data de nascimento no Perfil para comparar com sua idade real.'};
+  const d=v-real;return d<=0?{i:1,l:d<0?`${-d} ${-d===1?'ano':'anos'} abaixo da real`:'Igual à idade real',t:'good',faixa:`real: ${real}`,ref:`Sua idade real nesta data: ${real} anos`}
+   :{i:2,l:`${d} ${d===1?'ano':'anos'} acima da real`,t:d>5?'bad':'warn',faixa:`real: ${real}`,ref:`Sua idade real nesta data: ${real} anos`}}
+ return null}
+const TXT={
+ gordura:[
+  {o:'Seu percentual de gordura está abaixo da faixa recomendada para sexo e idade.',r:'Pouca reserva de energia pode afetar a produção de hormônios, a imunidade, a recuperação muscular e, em mulheres, o ciclo menstrual.',c:'Não é hora de buscar perder mais gordura. Vale revisar com um nutricionista se a ingestão de energia e proteína está suficiente.'},
+  {o:'Seu percentual de gordura está dentro da faixa saudável para seu sexo e idade.',r:'Risco cardiometabólico ligado à gordura corporal está baixo.',c:'Foque em manter: treino de força, proteína em todas as refeições e sono regular. Se ainda quiser reduzir, faça devagar para não perder músculo junto.'},
+  {o:'Seu percentual de gordura está acima da faixa saudável.',r:'Excesso de gordura aumenta a chance de resistência à insulina, colesterol e triglicerídeos altos e pressão elevada.',c:'Um déficit calórico moderado, proteína adequada em todas as refeições e treino de força ajudam a reduzir gordura preservando músculo. Perda gradual tende a se manter melhor.'},
+  {o:'Seu percentual de gordura está bem acima da faixa saudável.',r:'Associado a maior risco de diabetes tipo 2, doença cardiovascular, gordura no fígado (esteatose) e apneia do sono.',c:'Recomendo acompanhamento com nutricionista ou médico nutrólogo e exames como glicemia, hemoglobina glicada, perfil lipídico, enzimas do fígado e pressão arterial. Perder 5 a 10% do peso já traz benefício metabólico.'}],
+ musculo:[
+  {o:'Seu músculo esquelético está abaixo do esperado para sexo e idade.',r:'Músculo é o tecido que mais gasta energia e ajuda a controlar a glicose. Pouco músculo favorece metabolismo mais lento, reganho de peso depois de dietas (efeito sanfona) e, com a idade, perda de força e quedas.',c:'Treino de força pelo menos 2 vezes por semana, como recomenda a OMS, e proteína distribuída ao longo do dia. Evite dietas muito restritivas, que tiram músculo.'},
+  {o:'Seu músculo esquelético está na faixa esperada.',r:'Sem risco aparente ligado à massa muscular.',c:'Mantenha o treino de força e a proteína, principalmente durante a perda de peso, quando o corpo tende a perder músculo junto com a gordura.'},
+  {o:'Seu músculo esquelético está acima da média para sexo e idade. Isso é positivo.',r:'Mais músculo melhora a sensibilidade à insulina e eleva o gasto de energia em repouso.',c:'Continue monitorando para não perdê-lo em fases de dieta. Se o IMC estiver alto, parte dele pode ser músculo, e não gordura.'},
+  {o:'Seu músculo esquelético está bem acima da média. Isso é positivo.',r:'Sem risco associado. O IMC pode superestimar o excesso de peso em quem tem muito músculo.',c:'Avalie seu peso pela gordura corporal e visceral, não só pelo IMC.'}],
+ visceral:[null,
+  {o:'Sua gordura visceral está em nível saudável.',r:'Gordura visceral é a que envolve os órgãos do abdômen e é a mais ligada a doenças metabólicas. No nível atual, o risco é baixo.',c:'Mantenha atividade física regular e alimentação com pouco açúcar e álcool.'},
+  {o:'Sua gordura visceral está elevada.',r:'Esse tipo de gordura libera substâncias inflamatórias e está ligado a resistência à insulina, triglicerídeos altos, pressão alta e gordura no fígado.',c:'A boa notícia: costuma ser a primeira gordura a responder. Atividade aeróbica regular, treino de força, sono adequado e menos açúcar, ultraprocessados e álcool fazem diferença.'},
+  {o:'Sua gordura visceral está muito elevada.',r:'Associada a risco aumentado de síndrome metabólica, diabetes tipo 2 e doença cardiovascular.',c:'Recomendo avaliação médica e nutricional e exames metabólicos (glicemia, hemoglobina glicada, perfil lipídico, enzimas do fígado e pressão).'}],
+ imc:[
+  {o:'Seu IMC indica baixo peso pela OMS.',r:'Pode indicar ingestão insuficiente, com risco de deficiências nutricionais, imunidade baixa e perda de massa óssea.',c:'Vale investigar com um profissional e priorizar ganho de músculo, não só de peso.'},
+  {o:'Seu IMC está na faixa normal da OMS.',r:'O IMC não diferencia músculo de gordura, por isso ele sozinho não garante uma composição saudável.',c:'Olhe junto com a gordura corporal e a visceral.'},
+  {o:'Seu IMC indica sobrepeso pela OMS.',r:'Se a gordura corporal também estiver alta, o risco cardiometabólico aumenta. Se a gordura estiver normal e o músculo alto, o excesso pode ser massa muscular.',c:'Use a gordura corporal e a visceral para decidir se o foco é perder gordura.'},
+  {o:'Seu IMC indica obesidade pela OMS.',r:'Aumenta o risco de diabetes, hipertensão, doença cardiovascular, problemas nas articulações e apneia do sono.',c:'Acompanhamento profissional é recomendado. Perder 5 a 10% do peso já melhora pressão, glicemia e colesterol.'}]};
+function insCard(m,v,c,extra=''){const T=c&&!c.falta&&TXT[m.k]?TXT[m.k][c.i]:null;
+ const open=c&&(c.t==='warn'||c.t==='bad')?' open':'';
+ const sub=c&&c.falta?c.falta:c?`${c.ref}${c.faixa&&m.k!=='idade'?`: ${c.faixa}`:''}`:'';
+ return`<details class="ins"${open}><summary><span><span class="n">${m.l}</span> <span class="en">${m.en}</span></span>${c&&!c.falta?tag(c):'<span class="tag t-info">sem classificação</span>'}<span class="s">${fmt(v,m.d)} ${m.u}${sub?' · '+sub:''}</span></summary>
+ <div class="b">${T?`<p><span class="k">Leitura</span>${T.o}</p><p><span class="k">Riscos</span>${T.r}</p><p><span class="k">O que fazer</span>${T.c}</p>`:''}${extra}</div></details>`}
+function renderAnalise(A,cur){
+ const M_=k=>M.find(m=>m.k===k),out=[],pts={bad:[],warn:[],good:[]};
+ for(const k of ['gordura','visceral','musculo','imc','idade']){const v=cur[k];if(v==null)continue;const c=classify(k,v,cur),m=M_(k);
+  let extra='';
+  if(k==='idade'&&c&&!c.falta)extra=c.t==='good'?`<p><span class="k">Leitura</span>Sua idade corporal está igual ou abaixo da idade real. A Omron calcula esse número a partir do metabolismo em repouso, da gordura e do músculo, então isso indica uma composição favorável para sua idade.</p><p><span class="k">O que fazer</span>Manter treino de força e alimentação equilibrada.</p>`
+   :`<p><span class="k">Leitura</span>Sua idade corporal está acima da idade real. Em geral isso reflete metabolismo em repouso mais baixo que a média, por mais gordura e menos músculo.</p><p><span class="k">Riscos</span>É um sinal indireto de composição desfavorável, ligado aos mesmos riscos de gordura alta e pouco músculo.</p><p><span class="k">O que fazer</span>Treino de força e redução de gordura costumam baixar a idade corporal em alguns meses.</p>`;
+  out.push(insCard(m,v,c,extra));if(c&&!c.falta)pts[c.t]?.push(`${m.l}: ${c.l.toLowerCase()}`)}
+ if(cur.metabolismo!=null){const m=M_('metabolismo'),f=firstWith(A,'metabolismo');let tr='';
+  if(f&&f!==cur){const d=cur.metabolismo-f.metabolismo,fm=firstWith(A,'musculoKg'),dm=fm&&cur.musculoKg!=null?cur.musculoKg-fm.musculoKg:null;
+   tr=d<0&&dm!=null&&dm<0?`<p><span class="k">Tendência</span>Caiu ${fmt(-d,0)} kcal desde ${dShort(f.data)}, junto com ${fmt(-dm)} kg de músculo. Parte da queda é natural com a perda de peso, mas perder músculo é sinal de que a dieta pode estar restritiva demais ou o treino de força insuficiente.</p>`
+    :d<0?`<p><span class="k">Tendência</span>Caiu ${fmt(-d,0)} kcal desde ${dShort(f.data)}. Isso é esperado quando o peso diminui, e o músculo está preservado.</p>`
+    :`<p><span class="k">Tendência</span>Subiu ${fmt(d,0)} kcal desde ${dShort(f.data)}, o que acompanha ganho ou preservação de músculo.</p>`}
+  out.push(insCard(m,cur.metabolismo,{t:'info',l:'informativo',falta:null,i:-1,ref:'Sem faixa de referência: depende do peso e do músculo'},
+   `<p><span class="k">Leitura</span>É a energia que seu corpo gasta em repouso para manter as funções vitais. Segundo a Omron, corresponde a cerca de 60 a 70% do gasto diário.</p>${tr}<p><span class="k">O que fazer</span>O metabolismo em repouso sobe com mais músculo. Dietas muito abaixo dele por longos períodos favorecem perda muscular e efeito sanfona.</p>`))}
+ if(!out.length)return'';
+ const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+ const sum=`<div class="sum">${pts.bad.length||pts.warn.length?`<span><b>Pontos de atenção</b></span><ul>${li([...pts.bad,...pts.warn])}</ul>`:'<span><b>Nenhum ponto de atenção</b> nas métricas classificáveis.</span>'}${pts.good.length?`<span><b>Pontos positivos</b></span><ul>${li(pts.good)}</ul>`:''}</div>`;
+ return`<h3 style="margin-top:18px">Análise da última pesagem</h3><div class="ana">${sum}${out.join('')}</div>
+ <p class="mute" style="font-size:13px">Orientação educativa com base nas tabelas da Omron e nas referências da OMS. Não substitui consulta com nutricionista ou médico nutrólogo. Bioimpedância varia com hidratação, horário e refeições.</p>`}
 
 /* ---------- registrar pesagem ---------- */
 let editPes=null;const fP=$('#fPes');
@@ -297,6 +380,32 @@ fM.onsubmit=e=>{e.preventDefault();const o={data:fM.data.value};let any=false,er
 $('#cancelMed').onclick=()=>{resetMed();location.hash='#historico'};
 function startEditMed(id){const p=S.medidas.find(x=>x.id===id);if(!p)return;resetMed();editMed=id;fM.data.value=p.data;
  for(const m of MED)fM[m.k].value=p[m.k]==null?'':String(p[m.k]).replace('.',',');$('#medTitle').textContent='Editar medidas';$('#cancelMed').hidden=false;location.hash='#medidas';scrollTo(0,0)}
+
+function medClass(k,v,cur){const sx=S.perfil.sexo,al=num(S.perfil.altura);
+ if(k==='cintura'){if(!sx)return{falta:'Informe o sexo no Perfil para classificar.'};const [a,b]=sx==='M'?[94,102]:[80,88];
+  const i=v<a?1:v<b?2:3;return{i,l:['','Normal','Risco aumentado','Risco muito aumentado'][i],t:['','good','warn','bad'][i],ref:`OMS: abaixo de ${a} cm é adequado; a partir de ${b} cm o risco é bem maior`}}
+ if(k==='rcq'){if(!sx)return{falta:'Informe o sexo no Perfil para classificar.'};const lim=sx==='M'?.90:.85;
+  return v<lim?{i:1,l:'Normal',t:'good',ref:`OMS: abaixo de ${fmt(lim,2)}`}:{i:2,l:'Obesidade abdominal',t:'warn',ref:`OMS: a partir de ${fmt(lim,2)}`}}
+ if(k==='rce'){const i=v<.5?1:v<.6?2:3;return{i,l:['','Saudável','Risco aumentado','Risco alto'][i],t:['','good','warn','bad'][i],ref:'NICE: manter a cintura abaixo da metade da altura (menor que 0,50)'}}
+ return null}
+const MTXT={
+ cintura:['',{o:'Sua cintura está abaixo do ponto de corte da OMS.',r:'Baixo risco cardiometabólico associado à gordura abdominal.',c:'Mantenha. A cintura é um dos melhores indicadores simples de gordura visceral.'},
+  {o:'Sua cintura está na faixa de risco aumentado da OMS.',r:'Gordura acumulada no abdômen está ligada a resistência à insulina, pressão alta e colesterol alterado.',c:'A recomendação da OMS nessa faixa é não ganhar mais peso. Atividade física e redução de açúcar e álcool ajudam a reduzir a cintura.'},
+  {o:'Sua cintura está na faixa de risco muito aumentado da OMS.',r:'Associada a risco bem maior de diabetes tipo 2, síndrome metabólica e doença cardiovascular.',c:'A OMS recomenda reduzir o peso nessa faixa. Vale avaliação médica e nutricional com exames metabólicos.'}],
+ rcq:['',{o:'Sua relação cintura/quadril está abaixo do limite da OMS.',r:'Distribuição de gordura de menor risco.',c:'Mantenha.'},
+  {o:'Sua relação cintura/quadril indica obesidade abdominal pela OMS.',r:'Gordura concentrada no abdômen é mais ligada a doença cardiovascular do que a gordura no quadril.',c:'Reduzir a cintura é a prioridade: atividade aeróbica, treino de força e menos ultraprocessados e álcool.'}],
+ rce:['',{o:'Sua cintura está abaixo da metade da sua altura.',r:'Baixo risco de gordura central.',c:'Mantenha a cintura abaixo da metade da altura.'},
+  {o:'Sua cintura passou da metade da sua altura.',r:'O NICE classifica essa faixa (0,50 a 0,59) como gordura central aumentada, com mais risco de diabetes tipo 2, hipertensão e doença cardiovascular.',c:'Meta prática: trazer a cintura para menos da metade da altura.'},
+  {o:'Sua relação cintura/altura está em 0,60 ou mais.',r:'O NICE classifica como gordura central alta, com risco ainda maior para a saúde.',c:'Recomendo avaliação profissional e exames metabólicos.'}]};
+function renderMedAnalise(cur){const al=num(S.perfil.altura),rows=[];
+ const card=(k,nome,en,v,txtv)=>{const c=medClass(k,v,cur),T=c&&!c.falta?MTXT[k][c.i]:null,open=c&&(c.t==='warn'||c.t==='bad')?' open':'';
+  return`<details class="ins"${open}><summary><span><span class="n">${nome}</span> <span class="en">${en}</span></span>${c&&!c.falta?tag(c):'<span class="tag t-info">sem classificação</span>'}<span class="s">${txtv} · ${c?(c.falta||c.ref):''}</span></summary>${T?`<div class="b"><p><span class="k">Leitura</span>${T.o}</p><p><span class="k">Riscos</span>${T.r}</p><p><span class="k">O que fazer</span>${T.c}</p></div>`:''}</details>`};
+ if(cur.cintura!=null)rows.push(card('cintura','Cintura','waist',cur.cintura,`${fmt(cur.cintura)} cm`));
+ if(cur.cintura!=null&&al)rows.push(card('rce','Relação cintura/altura','waist-to-height',cur.cintura/al,fmt(cur.cintura/al,2)));
+ if(cur.cintura&&cur.quadril)rows.push(card('rcq','Relação cintura/quadril','waist-to-hip',cur.cintura/cur.quadril,fmt(cur.cintura/cur.quadril,2)));
+ if(!rows.length)return'';
+ return`<h3 style="margin-top:6px">Análise das medidas</h3><div class="ana">${rows.join('')}</div><p class="mute" style="font-size:13px">Meça a cintura no ponto médio entre a última costela e o osso do quadril, ao final de uma expiração normal. Referências: OMS e NICE. Não substitui avaliação profissional.</p>`}
+
 function renderMedPainel(){const el=$('#medPainel'),A=meds();redraws=redraws.filter(f=>!f.med);
  if(!A.length){el.innerHTML='';return}
  const cur=A.at(-1),first=A[0];
@@ -305,6 +414,7 @@ function renderMedPainel(){const el=$('#medPainel'),A=meds();redraws=redraws.fil
  const rcq=cur.cintura&&cur.quadril?cur.cintura/cur.quadril:null;
  const avail=MED.filter(m=>A.some(p=>p[m.k]!=null));if(!avail.find(m=>m.k===selMed))selMed=avail[0].k;
  el.innerHTML=`<h2>Últimas medidas · ${dShort(cur.data)}</h2><div class="grid">${cards}${rcq?`<div class="card"><span class="l">Relação cintura/quadril</span><span class="v num">${fmt(rcq,2)}</span></div>`:''}</div>
+ ${renderMedAnalise(cur)}
  <div class="chips" id="chMed">${avail.map(m=>`<button class="chip${m.k===selMed?' on':''}" data-k="${m.k}">${m.l}</button>`).join('')}</div>
  <div class="fig" id="figM"><svg role="img" aria-label="Gráfico de medidas"></svg></div>`;
  chart($('#figM'),A.filter(p=>p[selMed]!=null).map(p=>({x:+toDate(p.data),y:p[selMed]})),{u:'cm',d:1});redraws.at(-1).med=1;
@@ -417,7 +527,7 @@ function demo(){const n=13,start=Date.now()-(n-1)*7*864e5;
   S.pesagens.push({id:uid(),ex:1,u:Date.now(),data:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T07:10`,peso:w,gordura:+(31.8-3.9*t+Math.sin(i)*.3).toFixed(1),musculo:+(30.1+1.6*t).toFixed(1),visceral:Math.round(12-3*t),metabolismo:Math.round(1830-22*t),idade:Math.round(49-4*t),imc:null,obs:''})}
  [[0,104,96,108,106,36,61,40],[6,100,92.5,106,105,36.5,60,40],[12,96.5,89,104.5,104,37,59.5,40.5]].forEach(([wk,...v])=>{const d=new Date(start+wk*7*864e5);
   S.medidas.push({id:uid(),ex:1,u:Date.now(),data:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,...Object.fromEntries(MED.map((m,j)=>[m.k,v[j]]))})});
- if(!S.perfil.altura){S.perfil={altura:176,metaPeso:84,metaGordura:25,ex:1};S.perfilU=Date.now()}save();renderAll()}
+ if(!S.perfil.altura){S.perfil={sexo:'M',nasc:'1984-05-10',altura:176,metaPeso:84,metaGordura:25,ex:1};S.perfilU=Date.now()}save();renderAll()}
 let tt;function toast(msg,undo){clearTimeout(tt);const b=$('#toastBox');b.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button>Desfazer</button>':''}</div>`;
  if(undo)b.querySelector('button').onclick=()=>{undo();b.innerHTML=''};tt=setTimeout(()=>b.innerHTML='',undo?6000:2600)}
 const VIEWS=['painel','registrar','medidas','historico','perfil'];
