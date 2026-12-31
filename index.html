@@ -34,9 +34,9 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:f
 <style>
 header{padding:calc(12px + env(safe-area-inset-top)) 0 8px;border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}.logo i{width:28px;height:28px;border-radius:7px;background:var(--em);display:grid;place-items:center}
+.logo{border:0;background:none;padding:0;min-height:44px;text-align:left;display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}.logo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.logo i{flex:none;width:28px;height:28px;border-radius:7px;background:var(--em);display:grid;place-items:center}
 </style>
-<header><div class="wrap"><div class="logo"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/></svg></i>Minha evolução</div><div style="display:flex;gap:4px;align-items:center"><button class="btn ghost" id="syncBtn" hidden aria-live="polite"></button><button class="btn ghost" id="installBtn" hidden>Instalar app</button></div></div></header>
+<header><div class="wrap"><button class="logo" id="quem"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/></svg></i><span id="quemN">Minha evolução</span></button><div style="display:flex;gap:4px;align-items:center"><button class="btn ghost" id="syncBtn" hidden aria-live="polite"></button><button class="btn ghost" id="installBtn" hidden>Instalar app</button></div></div></header>
 
 <style>
 .view{display:none;padding:18px 0 28px}.view.on{display:block}
@@ -86,6 +86,18 @@ header .wrap{display:flex;align-items:center;gap:12px;justify-content:space-betw
 .hint{display:block;font-size:13px;font-weight:400;color:var(--mute)}.warn{color:light-dark(#8a4f00,#ffc14d)}
 .warn button{display:block;margin-top:4px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid currentColor;background:none;font-weight:600}
 input.w{border-color:#f2a516}
+.meta{display:grid;gap:8px;padding:14px 0;border-block:1px solid var(--line);margin:16px 0 4px;color:inherit;text-decoration:none;font-size:15px}
+.meta span{display:block}.meta b{display:block;font-size:17px}
+.marcos{list-style:none;margin:6px 0 0;padding:0}.marcos li{display:flex;gap:10px;align-items:center;min-height:48px;border-top:1px solid var(--line);font-size:15px}
+.marcos svg{flex:none;width:22px;height:22px}.marcos .q{margin-left:auto;white-space:nowrap;text-align:right;color:var(--mute);font-size:14px}
+.setup{display:grid;gap:16px;max-width:460px}.setup .opt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.setup .opt button{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}.setup .opt button[aria-pressed=true]{background:var(--em);color:#fff;border-color:var(--em)}
+.passos{display:flex;gap:5px}.passos i{flex:1;height:6px;border-radius:3px;background:var(--line)}.passos i.on{background:var(--em2)}
+dialog{border:0;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);width:100%;max-width:560px;margin:auto auto 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:85vh}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.pess{list-style:none;margin:10px 0 14px;padding:0}.pess button{display:flex;gap:12px;align-items:center;width:100%;min-height:60px;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:6px 0}
+.pess .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);font-weight:800}.pess .on .av{background:var(--em);border-color:var(--em);color:#fff}
+.pess b,.pess small{display:block}.pess small{color:var(--mute);font-size:14px}.pess .at{margin-left:auto;color:var(--ok);font-weight:600;font-size:14px}
 </style>
 <main class="wrap">
 <section class="view" id="v-painel"></section>
@@ -122,15 +134,16 @@ input.big{font-size:28px;font-weight:800;min-height:64px}
 </section>
 
 <section class="view" id="v-medidas">
-<h2 id="medTitle">Medidas com fita</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 id="medTitle">Medidas</h2><button class="btn" id="novaMed">Nova medida</button></div>
+<div id="medForm" hidden style="margin-top:14px">
 <p class="tip">Use a fita sempre no mesmo ponto do corpo e do mesmo lado. A cada 2 a 4 semanas já basta.</p>
 <form id="fMed" novalidate>
 <label>Data<input type="date" name="data" required></label>
 <div class="f2" id="medFields"></div>
 <p class="err" id="errMed"></p>
-<div class="actions"><button class="btn" type="submit">Salvar medidas</button><button class="btn alt" type="button" id="cancelMed" hidden>Cancelar edição</button></div>
-</form>
-<div id="medPainel" style="margin-top:28px"></div>
+<div class="actions"><button class="btn" type="submit">Salvar medidas</button><button class="btn alt" type="button" id="cancelMed">Cancelar</button></div>
+</form></div>
+<div id="medPainel" style="margin-top:18px"></div>
 </section>
 
 <style>
@@ -143,7 +156,7 @@ input.big{font-size:28px;font-weight:800;min-height:64px}
 <section class="view" id="v-historico"><h2>Histórico</h2><div id="histBox"></div></section>
 
 <section class="view" id="v-perfil">
-<h2>Perfil e metas</h2>
+<h2 id="perfT">Perfil e metas</h2>
 <form id="fPerf" novalidate style="margin-top:14px">
 <div class="f2">
 <label>Nome<input name="nome" autocomplete="given-name"></label>
@@ -153,8 +166,12 @@ input.big{font-size:28px;font-weight:800;min-height:64px}
 <label>Meta de peso (kg)<input name="metaPeso" inputmode="decimal"></label>
 <label>Meta de gordura (%)<input name="metaGordura" inputmode="decimal"></label>
 </div>
+<p class="warn" id="avisoMeta" style="margin:0;font-size:14px" hidden></p>
 <div class="actions"><button class="btn" type="submit">Salvar perfil</button></div>
 </form>
+<h2 style="margin-top:32px">Pessoas</h2>
+<p class="mute" style="font-size:15px;margin-bottom:0">Cada pessoa tem o próprio histórico, metas e análises neste aparelho.</p>
+<div id="pessoasBox"></div>
 <h2 style="margin-top:32px">Google Drive</h2>
 <div class="card" id="driveBox" style="margin-top:12px;gap:10px"></div>
 <h2 style="margin-top:32px">Backup dos dados</h2>
@@ -186,6 +203,7 @@ nav a.on{color:var(--ok);font-weight:600}
 <a href="#historico" data-v="historico"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Histórico</a>
 <a href="#perfil" data-v="perfil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</a>
 </div></nav>
+<dialog id="dlg" aria-labelledby="dlgT"></dialog>
 <div id="toastBox"></div>
 
 <script>
@@ -221,8 +239,14 @@ const dLong=s=>toDate(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 /* ---------- armazenamento: IndexedDB com reserva em localStorage ---------- */
-const DEF={perfil:{},perfilU:0,pesagens:[],medidas:[],apagados:{}};
-let S=structuredClone(DEF);
+const DEF={perfil:{},perfilU:0,pesagens:[],medidas:[],apagados:{},outros:{}};
+/* D guarda tudo. A pessoa principal ('p1') fica na raiz, como sempre foi; as demais em D.outros[id]. S aponta para a pessoa ativa. */
+let D=structuredClone(DEF),S=D,ativo='p1';
+const pessoa=id=>id==='p1'?D:D.outros[id];
+const ids=()=>['p1',...Object.keys(D.outros).sort((a,b)=>(D.outros[a].c||0)-(D.outros[b].c||0))];
+const nomeDe=id=>pessoa(id)?.perfil.nome||(id==='p1'?'Eu':'Nova pessoa');
+function apontar(id=ativo){ativo=pessoa(id)?id:'p1';S=pessoa(ativo)}
+const carregar=v=>({...structuredClone(DEF),...v,apagados:v.apagados||{},outros:v.outros||{}});
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('minha-evolucao',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function load(){
  try{const d=await idb();const v=await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});if(v)return v}catch(e){}
@@ -230,7 +254,7 @@ async function load(){
  return null}
 async function save(){await saveLocal();queueSync()}
 async function saveLocal(){
- const v=JSON.parse(JSON.stringify(S));
+ const v=JSON.parse(JSON.stringify(D));
  try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,'state');t.oncomplete=res;t.onerror=()=>rej(t.error)})}
  catch(e){try{localStorage.setItem('minha-evolucao',JSON.stringify(v))}catch(e2){toast('Não foi possível salvar neste navegador.')}}}
 
@@ -245,8 +269,12 @@ const firstWith=(arr,k)=>arr.find(p=>p[k]!=null);
 const lastWith=(arr,k,before)=>{for(let i=(before??arr.length)-1;i>=0;i--)if(arr[i][k]!=null)return arr[i];return null};
 function delta(cur,ref,m,unit=m.u){if(cur==null||ref==null)return'';const d=cur-ref;if(Math.abs(d)<(m.d===0?.5:.05))return`<span class="mute">sem mudança</span>`;
  const cls=m.g===0?'mute':(d*m.g>0?'good':'bad');return`<span class="${cls} num">${d>0?'▲ +':'▼ −'}${fmt(Math.abs(d),m.d??1)} ${unit==='nível'&&Math.abs(d)>1?'níveis':unit==='anos'&&Math.abs(d)===1?'ano':unit}</span>`}
+const idadeHoje=()=>S.perfil.nasc?idadeEm(nowLocal()):null;
+const menor=()=>{const i=idadeHoje();return i!=null&&i<18};
+const metaBaixa=(m=num(S.perfil.metaPeso),al=num(S.perfil.altura))=>m!=null&&al&&m/(al/100)**2<18.5;
+const metaPeso=()=>menor()||metaBaixa()?null:num(S.perfil.metaPeso);
 /* peso e IMC: a direção boa depende da meta */
-const dir=m=>{if(m.k!=='peso'&&m.k!=='imc')return m;const g=num(S.perfil.metaPeso),f=pes()[0];return g!=null&&f&&g>f.peso?{...m,g:1}:m};
+const dir=m=>{if(m.k!=='peso'&&m.k!=='imc')return m;const g=metaPeso(),f=pes()[0];return g!=null&&f&&g>f.peso?{...m,g:1}:m};
 const valor=(m,v)=>m.k==='visceral'?`<small style="margin:0 5px 0 0">nível</small>${fmt(v,0)}`:`${fmt(v,m.d)}${m.u?`<small style="margin-left:4px">${m.u}</small>`:''}`;
 
 /* ---------- gráfico SVG ---------- */
@@ -276,18 +304,75 @@ const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentCol
 const periodo=id=>`<div class="chips" id="${id}">${[[30,'30 dias'],[90,'90 dias'],[365,'1 ano'],[0,'Tudo']].map(([v,l])=>`<button class="chip${v===selP?' on':''}" aria-pressed="${v===selP}" data-p="${v}">${l}</button>`).join('')}</div>`;
 function drawMetric(box,m,A,flag){const lim=selP?Date.now()-selP*864e5:0;
  const pts=A.filter(p=>p[m.k]!=null&&toDate(p.data)>=lim).map(p=>({x:+toDate(p.data),y:p[m.k]}));
- chart(box,pts,{u:m.u,d:m.d,goal:m.k==='peso'?num(S.perfil.metaPeso):m.k==='gordura'?num(S.perfil.metaGordura):null});redraws.at(-1)[flag]=1}
+ chart(box,pts,{u:m.u,d:m.d,goal:m.k==='peso'?metaPeso():m.k==='gordura'&&!menor()?num(S.perfil.metaGordura):null});redraws.at(-1)[flag]=1}
 function titulo(first,cur){const dt=` desde ${dShort(first.data)}`,w=first.peso-cur.peso,f=first.gorduraKg!=null&&cur.gorduraKg!=null?first.gorduraKg-cur.gorduraKg:null;
  const k=x=>fmt(Math.abs(x))+' kg',tem=f!=null&&Math.abs(f)>=.05;
  if(Math.abs(w)<.05)return`Seu peso está estável${dt}${tem?`, e a gordura ${f>0?'caiu':'subiu'} ${k(f)}`:''}`;
  const a=`Você ${w>0?'perdeu':'ganhou'} ${k(w)}`;
  if(!tem)return a+dt;
  return w*f>0&&Math.abs(f)<=Math.abs(w)?`${a}, sendo ${k(f)} de gordura,${dt}`:`${a}${dt}, e a gordura ${f>0?'caiu':'subiu'} ${k(f)}`}
+/* ritmo: regressão linear das últimas 6 semanas até a última pesagem */
+function ritmo(A){const fim=toDate(A.at(-1).data),P=A.filter(p=>fim-toDate(p.data)<=42*864e5).map(p=>[(toDate(p.data)-fim)/864e5,p.peso]),n=P.length;
+ if(n<3||P[n-1][0]-P[0][0]<14)return null;const mx=P.reduce((a,p)=>a+p[0],0)/n,my=P.reduce((a,p)=>a+p[1],0)/n;
+ return P.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/P.reduce((a,p)=>a+(p[0]-mx)**2,0)*7}
+function marcos(A){const meta=metaPeso(),i=A[0]?.peso;if(meta==null||i==null||Math.abs(i-meta)<.05)return[];const perde=meta<i,L=[];
+ if(perde){L.push(['Primeiro quilo',i-1],['5% do peso inicial',i*.95],['10% do peso inicial',i*.9])}
+ L.push(['Metade do caminho',(i+meta)/2]);
+ const alem=x=>perde?x>meta+.05:x<meta-.05;
+ return[...L.filter(x=>alem(x[1])).sort((a,b)=>perde?b[1]-a[1]:a[1]-b[1]),['Meta',meta]].map(([l,x])=>{const alvo=+x.toFixed(1);return{l,alvo,p:A.find(p=>perde?p.peso<=alvo:p.peso>=alvo)||null}})}
+function previsao(A){const meta=metaPeso(),cur=A.at(-1),i=A[0].peso;if(meta==null||Math.abs(i-meta)<.05)return null;const perde=meta<i,falta=perde?cur.peso-meta:meta-cur.peso;
+ if(falta<=0)return{t:'Meta atingida',s:'Agora o foco é manter. Se quiser continuar, defina uma nova meta no Perfil.'};
+ if(Date.now()-toDate(cur.data)>30*864e5)return{t:'Sem previsão por enquanto',s:'A última pesagem tem mais de 30 dias. Registre uma nova para atualizar.'};
+ const r=ritmo(A);if(r==null)return{t:'Previsão em breve',s:'São necessárias pelo menos 3 pesagens em 2 semanas para calcular seu ritmo.'};
+ const vel=perde?-r:r,rs=`${r>0?'+':'−'}${fmt(Math.abs(r))} kg por semana`;
+ if(vel<.05)return{t:'Sem previsão por enquanto',s:Math.abs(r)<.05?'Seu peso está estável nas últimas semanas.':`Nas últimas semanas o peso foi na direção contrária da meta (${rs}).`};
+ const d=falta/vel*7,sem=Math.max(1,Math.round(d/7)),q=d<=56?`em cerca de ${sem} ${sem===1?'semana':'semanas'}`:d<=730?`por volta de ${new Date(Date.now()+d*864e5).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}`:'em mais de 2 anos';
+ return{t:`${fmt(meta)} kg ${q}`,s:`No ritmo das últimas semanas: ${rs}. O ritmo costuma diminuir com o tempo.`,av:perde&&vel>cur.peso*.01?'Você está perdendo mais de 1% do peso por semana. Perda rápida tende a levar músculo junto; vale conversar com um nutricionista ou médico.':''}}
+function blocoMeta(A){if(menor())return'';
+ if(metaBaixa())return`<a class="meta" href="#perfil"><span><b>Revise sua meta de peso</b><span class="warn">Ela fica abaixo da faixa saudável da OMS para sua altura, por isso o app não calcula previsão.</span></span></a>`;
+ const pv=previsao(A);if(!pv)return'';const x=marcos(A).find(m=>!m.p);
+ return`<a class="meta" href="#m-peso"><span><b>${pv.t}</b><span class="mute">${pv.s}</span></span>${pv.av?`<span class="warn">${pv.av}</span>`:''}${x&&x.l!=='Meta'?`<span>Próximo marco: ${x.l.toLowerCase()} (${fmt(x.alvo)} kg), faltam <span class="num" style="display:inline">${fmt(Math.abs(A.at(-1).peso-x.alvo))} kg</span></span>`:''}</a>`}
+function listaMarcos(A){const L=marcos(A);if(!L.length)return'';
+ return`<h3 style="margin:22px 0 0">Marcos</h3><ul class="marcos">${L.map(m=>`<li><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${m.p?'<circle cx="12" cy="12" r="11" fill="var(--em)"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff"/>':'<circle cx="12" cy="12" r="10" stroke="var(--mute)"/>'}</svg><span>${m.l}<span class="mute"> · ${fmt(m.alvo)} kg</span></span><span class="q">${m.p?toDate(m.p.data).toLocaleDateString('pt-BR'):`faltam ${fmt(Math.abs(A.at(-1).peso-m.alvo))} kg`}</span></li>`).join('')}</ul>`}
+
+/* ---------- primeiro acesso ---------- */
+let W={n:0,d:{}};
+const precisaSetup=()=>!S.pesagens.length&&!(S.perfil.sexo&&S.perfil.nasc&&S.perfil.altura)&&ls.get('setup.'+ativo)!=='1';
+function alturaCm(v){const n=num(v);return n==null?null:n<3?Math.round(n*100):n}
+function renderSetup(el){const d=W.d,n=W.n,eu=ativo==='p1';
+ for(const k of ['nome','sexo','nasc','altura','metaPeso','metaGordura'])if(d[k]===undefined)d[k]=S.perfil[k]??'';
+ const al=alturaCm(d.altura),kid=d.nasc&&(Date.now()-toDate(d.nasc))/31557600000<18;
+ const T=[eu?'Vamos preparar seu acompanhamento':'Quem vai usar a balança?','Idade e altura','Qual é a meta?'][n];
+ el.innerHTML=`<form class="setup" id="fSet" novalidate><div class="passos" role="img" aria-label="Passo ${n+1} de 3">${[0,1,2].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div><h1 style="font-size:28px;font-weight:800">${T}</h1>
+ ${n===0?`<label>Nome<input name="nome" autocomplete="off" maxlength="30" value="${esc(d.nome)}"></label>
+  <div><b style="font-size:14px">Sexo</b><p class="mute" style="font-size:14px;margin:2px 0 8px">As tabelas da balança são diferentes para homens e mulheres.</p><div class="opt"><button type="button" data-sx="M" aria-pressed="${d.sexo==='M'}">Masculino</button><button type="button" data-sx="F" aria-pressed="${d.sexo==='F'}">Feminino</button></div></div>`
+ :n===1?`<label>Data de nascimento<input type="date" name="nasc" value="${esc(d.nasc)}" max="${nowLocal().slice(0,10)}"></label><label>Altura (cm)<input name="altura" inputmode="decimal" placeholder="ex.: 175" value="${esc(String(d.altura??'').replace('.',','))}"></label>`
+ :kid?`<p>${F18}</p><p class="mute">O app vai guardar as medições e mostrar os gráficos, sem metas nem classificação.</p>`
+ :`<p class="mute" style="margin:0">Opcional. Você pode mudar depois no Perfil.${al?` Para ${fmt(al,0)} cm, a faixa normal de IMC da OMS vai de ${fmt(18.5*(al/100)**2)} a ${fmt(24.9*(al/100)**2)} kg.`:''}</p><label>Meta de peso (kg)<input name="metaPeso" inputmode="decimal" value="${esc(String(d.metaPeso??'').replace('.',','))}"></label><label>Meta de gordura (%)<input name="metaGordura" inputmode="decimal" value="${esc(String(d.metaGordura??'').replace('.',','))}"></label>`}
+ <p class="err" id="errSet" style="margin:0"></p>
+ <div class="actions"><button class="btn" type="submit">${n===2?'Concluir':'Continuar'}</button>${n?'<button class="btn alt" type="button" id="setVolta">Voltar</button>':''}<button class="btn ghost" type="button" id="setPula">${eu?'Pular':'Cancelar'}</button></div>
+ ${n===0&&eu?`<div class="actions" style="border-top:1px solid var(--line);padding-top:16px">${GOOGLE_CLIENT_ID&&!G.on?'<button class="btn alt" type="button" id="setDrive">Já uso em outro aparelho</button>':''}<button class="btn alt" type="button" id="demo">Ver com dados de exemplo</button></div>`:''}</form>`;
+ const f=$('#fSet'),err=m=>{$('#errSet').textContent=m};
+ f.oninput=e=>{if(e.target.name)d[e.target.name]=e.target.value};
+ f.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{d.sexo=b.dataset.sx;f.querySelectorAll('[data-sx]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+ if($('#setVolta'))$('#setVolta').onclick=()=>{W.n--;renderPainel();scrollTo(0,0)};
+ $('#setPula').onclick=()=>{if(!eu){trocar('p1');return}ls.set('setup.'+ativo,'1');pulou=ativo;W={n:0,d:{}};renderAll()};
+ if($('#setDrive'))$('#setDrive').onclick=()=>{sync(true).then(()=>{if(G.state==='error')toast(G.msg)})};
+ if($('#demo'))$('#demo').onclick=demo;
+ f.onsubmit=e=>{e.preventDefault();
+  if(n===0){if(!String(d.nome).trim()&&!eu)return err('Informe o nome.');if(!d.sexo)return err('Escolha o sexo.')}
+  if(n===1){const id=d.nasc?(Date.now()-toDate(d.nasc))/31557600000:null,h=alturaCm(d.altura);if(id==null||id<0||id>110)return err('Confira a data de nascimento.');if(h==null||h<80||h>230)return err('Confira a altura em centímetros.');d.altura=h}
+  if(n===2){const m=kid?null:num(d.metaPeso),g=kid?null:num(d.metaGordura);
+   if(m!=null&&(m<30||m>250))return err('Confira a meta de peso.');if(metaBaixa(m,alturaCm(d.altura)))return err(`Essa meta fica abaixo da faixa saudável para sua altura. O mínimo é ${fmt(Math.ceil(185*(alturaCm(d.altura)/100)**2)/10)} kg.`);if(g!=null&&(g<5||g>60))return err('Confira a meta de gordura.');
+   S.perfil={...S.perfil,nome:String(d.nome).trim(),sexo:d.sexo,nasc:d.nasc,altura:alturaCm(d.altura),metaPeso:m,metaGordura:g};S.perfilU=Date.now();W={n:0,d:{}};save();toast('Tudo pronto. Agora registre a primeira pesagem.');location.hash='#registrar';renderAll();return}
+  W.n++;renderPainel();scrollTo(0,0)}}
+let pulou='';
 function renderPainel(){
  const el=$('#v-painel'),A=pes();redraws=redraws.filter(f=>!f.painel);
+ if(!A.length&&pulou!==ativo&&precisaSetup()){renderSetup(el);return}
  if(!A.length){el.innerHTML=`<div class="empty"><h2>Comece pela primeira pesagem</h2><p class="mute">Suba na balança, anote os números do visor e registre aqui. O painel mostra sua evolução a partir da segunda medição.</p><a class="btn" href="#registrar" style="display:inline-grid;place-items:center;text-decoration:none">Registrar pesagem</a><button class="btn alt" id="demo">Ver com dados de exemplo</button></div>`;
   $('#demo').onclick=demo;return}
- const cur=A.at(-1),first=A[0],prev=A.length>1?A.at(-2):null,meta=num(S.perfil.metaPeso);
+ const cur=A.at(-1),first=A[0],prev=A.length>1?A.at(-2):null,meta=metaPeso();
  const title=A.length<2?`Primeira pesagem registrada em ${dShort(cur.data)}`:titulo(first,cur);
  let bar='';
  if(meta!=null&&first.peso!==meta){const raw=(first.peso-cur.peso)/(first.peso-meta),pr=Math.max(0,Math.min(1,raw)),pc=raw>=1?100:Math.min(99,Math.round(pr*100));
@@ -300,6 +385,7 @@ function renderPainel(){
  el.innerHTML=`${ex}<h1 class="title">${esc(title)}</h1>
  <div class="hero"><span>Peso <b>(WEIGHT)</b> em ${dLong(cur.data)}</span><span class="big num">${fmt(cur.peso)}<small>kg</small></span>
  <div class="row"><span class="num">vs. anterior: ${wDelta(prev)}</span><span class="num">vs. início: ${A.length>1?wDelta(first):'—'}</span></div>${bar}</div>
+ ${blocoMeta(A)}
  <h3 style="margin:20px 0 8px">Evolução do peso</h3>
  ${periodo('chP')}
  <div class="fig" id="figP" style="height:220px"><svg role="img" aria-label="Gráfico da evolução do peso"></svg></div>
@@ -309,12 +395,12 @@ function renderPainel(){
  <p class="mute" style="font-size:13px">Toque em uma métrica para ver o gráfico, a faixa de referência e as orientações. Bioimpedância é uma estimativa: compare semanas, não um dia com o outro.</p>`;
  drawMetric($('#figP'),M[0],A,'painel');
  $('#chP').onclick=e=>{const b=e.target.closest('[data-p]');if(b){selP=+b.dataset.p;renderPainel()}};
- if($('#clrDemo'))$('#clrDemo').onclick=()=>{const now=Date.now();for(const p of [...S.pesagens,...S.medidas])if(p.ex)S.apagados[p.id]=now;S.pesagens=S.pesagens.filter(p=>!p.ex);S.medidas=S.medidas.filter(p=>!p.ex);if(S.perfil.ex){S.perfil={};S.perfilU=now}save();renderAll()}}
+ if($('#clrDemo'))$('#clrDemo').onclick=()=>{const now=Date.now();for(const p of [...S.pesagens,...S.medidas])if(p.ex)D.apagados[p.id]=now;S.pesagens=S.pesagens.filter(p=>!p.ex);S.medidas=S.medidas.filter(p=>!p.ex);if(S.perfil.ex){S.perfil={nome:S.perfil.nome||''};S.perfilU=now}save();renderAll()}}
 /* até 3 pontos de atenção, os mais graves primeiro */
 function atencao(A){const it=[];let n=0,falta=false;
  for(const k of ['gordura','visceral','musculo','imc','idade']){const p=lastWith(A,k);if(!p)continue;const c=classify(k,p[k],p);if(!c)continue;if(c.falta){falta=true;continue}n++;if(c.t!=='good')it.push({m:M.find(m=>m.k===k),c})}
  it.sort((a,b)=>(b.c.t==='bad')-(a.c.t==='bad'));
- const pf=falta&&(!S.perfil.sexo||!S.perfil.nasc)?`<a href="#perfil"><span>Informe sexo e nascimento para classificar todas as métricas</span>${chev}</a>`:'';
+ const pf=falta&&!menor()&&(!S.perfil.sexo||!S.perfil.nasc)?`<a href="#perfil"><span>Informe sexo e nascimento para classificar todas as métricas</span>${chev}</a>`:'';
  if(!n&&!pf)return'';
  const h=!n?'Complete seu perfil':!it.length?'Tudo dentro da faixa':it.length===1?'1 ponto de atenção':`${it.length} pontos de atenção`;
  return`<div class="att"><h3>${h}</h3>${n&&!it.length?'<p class="mute">As métricas classificadas estão na faixa de referência.</p>':''}${it.slice(0,3).map(({m,c})=>`<a href="#m-${m.k}"><span>${m.l}</span><span style="display:flex;gap:6px;align-items:center">${tag(c)}${chev}</span></a>`).join('')}${it.length>3?`<p class="mute">${it.length===4?'O outro aparece':'Os outros aparecem'} na lista abaixo.</p>`:''}${pf}</div>`}
@@ -329,7 +415,8 @@ function idadeEm(data){const n=S.perfil.nasc;if(!n)return null;const b=toDate(n)
  if(d.getMonth()<b.getMonth()||(d.getMonth()===b.getMonth()&&d.getDate()<b.getDate()))a--;return a}
 const tag=(c)=>c?`<span class="tag t-${c.t}">${c.sym?c.sym+' ':''}${c.l}</span>`:'';
 /* devolve {i (nível), l (rótulo), t (tom), sym, faixa} ou {falta} */
-function classify(k,v,p){if(v==null)return null;const sx=S.perfil.sexo,age=p?idadeEm(p.data):null;
+const F18='As faixas de referência deste app são para adultos. Para menores de 18 anos, quem avalia o crescimento é o pediatra.';
+function classify(k,v,p){if(v==null)return null;if(menor()&&['gordura','musculo','visceral','imc','idade'].includes(k))return{falta:F18};const sx=S.perfil.sexo,age=p?idadeEm(p.data):null;
  if(k==='gordura'||k==='musculo'){
   if(!sx||age==null)return{falta:'Informe sexo e data de nascimento no Perfil para classificar.'};
   const row=OMRON[k][sx].find(r=>age>=r[0]&&age<=r[1]);if(!row)return{falta:`A Omron classifica este item entre ${OMRON[k][sx][0][0]} e ${OMRON[k][sx].at(-1)[1]} anos.`};
@@ -369,7 +456,7 @@ function faixas(k,p){const T4=['warn','good','warn','bad'],L4=['Baixo','Normal',
  if(k==='visceral')return{b:[1,10,15,30],l:['Normal','Alto','Muito alto'],t:['good','warn','bad'],int:1};
  if(k==='imc')return{b:[14,18.5,25,30,45],l:['Baixo peso','Normal','Sobrepeso','Obesidade'],t:T4};
  return null}
-function regua(k,v,p,big){const f=faixas(k,p);if(!f)return'';const n=f.t.length;let i=0;while(i<n-1&&v>=f.b[i+1])i++;
+function regua(k,v,p,big){const f=menor()?null:faixas(k,p);if(!f)return'';const n=f.t.length;let i=0;while(i<n-1&&v>=f.b[i+1])i++;
  const pos=Math.max(2,Math.min(98,(i+Math.max(0,Math.min(1,(v-f.b[i])/(f.b[i+1]-f.b[i]))))/n*100)),q=x=>fmt(x,Number.isInteger(x)?0:1),e=f.int?1:.1;
  const bar=`<span class="rg" role="img" aria-label="Seu valor está na faixa ${f.l[i].toLowerCase()}">${f.t.map((t,j)=>`<i class="z-${t}${j===i?' on':''}"></i>`).join('')}<b style="left:${pos.toFixed(1)}%"></b></span>`;
  if(!big)return bar;
@@ -387,7 +474,7 @@ function textos(k,p,A){const v=p[k],c=classify(k,v,p),out=[],al=num(S.perfil.alt
     :`Caiu ${fmt(-d,0)} kcal desde ${de}. Isso é esperado quando o peso diminui${dm!=null?', e o músculo está preservado':''}.`])}
   out.push(['O que fazer','O metabolismo em repouso sobe com mais músculo. Dietas muito abaixo dele por longos períodos favorecem perda muscular e efeito sanfona.']);return out}
  if(k==='peso'){out.push(['Leitura','O peso sozinho não mostra se a mudança foi de gordura, músculo ou água. Oscilar 1 a 2 kg de um dia para o outro é comum.']);
-  if(al)out.push(['Referência',`Para ${fmt(al,0)} cm de altura, a faixa normal de IMC da OMS vai de ${fmt(18.5*(al/100)**2)} a ${fmt(24.9*(al/100)**2)} kg. Quem tem muito músculo pode passar disso sem excesso de gordura.`]);return out}
+  if(al&&!menor())out.push(['Referência',`Para ${fmt(al,0)} cm de altura, a faixa normal de IMC da OMS vai de ${fmt(18.5*(al/100)**2)} a ${fmt(24.9*(al/100)**2)} kg. Quem tem muito músculo pode passar disso sem excesso de gordura.`]);return out}
  return[['Leitura',{gorduraKg:'É o peso multiplicado pelo percentual de gordura. Mostra quantos quilos de gordura você perdeu ou ganhou de fato.',magraKg:'É tudo que não é gordura: músculos, ossos, órgãos e água. Uma queda pequena é comum ao emagrecer. Queda grande pede atenção à proteína e ao treino de força.',musculoKg:'É o peso multiplicado pelo percentual de músculo esquelético. Em fase de perda de peso, o ideal é que ele se mantenha.'}[k]]]}
 function renderMetrica(k){const el=$('#v-metrica'),m=M.find(x=>x.k===k),A=pes(),p=lastWith(A,k);redraws=redraws.filter(f=>!f.met);
  const volta=`<a class="back" href="#painel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Painel</a>`;
@@ -399,6 +486,7 @@ function renderMetrica(k){const el=$('#v-metrica'),m=M.find(x=>x.k===k),A=pes(),
  ${regua(k,v,p,true)}
  ${c&&!c.falta?`<p class="mute" style="font-size:13px;margin:-8px 0 0">${k==='gordura'||k==='musculo'||k==='imc'?`${c.ref}: ${c.faixa}`:c.ref}</p>`:''}
  <h3 style="margin:22px 0 8px">Evolução</h3>${periodo('chD')}<div class="fig" id="figD"><svg role="img" aria-label="Gráfico de ${m.l.toLowerCase()}"></svg></div>
+ ${k==='peso'?blocoMeta(A).replace('href="#m-peso"','')+(metaPeso()==null&&!menor()&&!metaBaixa()?'<p class="mute">Defina uma meta de peso no <a href="#perfil" style="color:var(--ok)">Perfil</a> para ver a previsão e os marcos.</p>':'')+listaMarcos(A):''}
  <div class="txt">${T.map(([h,t])=>`<div><h3>${h}</h3><p>${t}</p></div>`).join('')}</div>
  ${c&&c.falta&&(!S.perfil.sexo||!S.perfil.nasc)?'<a class="btn" href="#perfil" style="display:inline-grid;place-items:center;text-decoration:none">Completar perfil</a>':''}
  <p class="mute" style="font-size:13px">Orientação educativa com base nas tabelas da Omron e nas referências da OMS. Não substitui consulta com nutricionista ou médico nutrólogo. Bioimpedância varia com hidratação, horário e refeições.</p>`;
@@ -407,6 +495,7 @@ function renderMetrica(k){const el=$('#v-metrica'),m=M.find(x=>x.k===k),A=pes(),
  $('#chD').onclick=e=>{const b=e.target.closest('[data-p]');if(b){selP=+b.dataset.p;renderMetrica(k)}}}
 
 /* ---------- registrar pesagem ---------- */
+const dePessoa=()=>ids().length>1?` de ${nomeDe(ativo)}`:'';
 let editPes=null,okW='';const fP=$('#fPes');
 const CP=['peso','gordura','musculo','visceral','metabolismo','idade','imc'],TOL={peso:4,gordura:4,musculo:4,visceral:3,metabolismo:200,idade:6,imc:1.5};
 for(const k of CP){const h=document.createElement('span');h.className='hint';h.id='h-'+k;fP[k].closest('label').after(h);const w=document.createElement('div');w.style.cssText='display:grid;gap:4px;align-content:start';fP[k].closest('label').before(w);w.append(fP[k].closest('label'),h);fP[k].setAttribute('aria-describedby',h.id);fP[k].setAttribute('enterkeyhint','next')}
@@ -426,7 +515,7 @@ function dicas(){for(const k of CP)dica(k)}
 for(const k of CP){fP[k].addEventListener('input',()=>{okW='';dica(k,fP[k].classList.contains('w'));if(k==='peso')dica('imc')});fP[k].addEventListener('change',()=>dica(k));
  fP[k].addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const n=CP[CP.indexOf(k)+1];(n?fP[n]:fP.obs).focus()}})}
 fP.data.addEventListener('change',()=>{okW='';dicas()});
-function resetPes(){fP.reset();fP.data.value=nowLocal();editPes=null;$('#regTitle').textContent='Nova pesagem';$('#cancelPes').hidden=true;$('#errPes').textContent='';okW='';dicas()}
+function resetPes(){fP.reset();fP.data.value=nowLocal();editPes=null;$('#regTitle').textContent='Nova pesagem'+dePessoa();$('#cancelPes').hidden=true;$('#errPes').textContent='';okW='';dicas()}
 fP.onsubmit=e=>{e.preventDefault();const o={data:fP.data.value};let err='';
  for(const k of ['peso','gordura','musculo','visceral','metabolismo','idade','imc']){const v=num(fP[k].value);if(v!=null&&(v<RANGE[k][0]||v>RANGE[k][1]))err=`Confira o valor de ${fP[k].closest('label').firstChild.textContent.trim().toLowerCase()}.`;o[k]=v}
  if(!o.data)err='Informe a data.';if(o.peso==null)err='Informe o peso.';
@@ -434,27 +523,32 @@ fP.onsubmit=e=>{e.preventDefault();const o={data:fP.data.value};let err='';
  const sus=CP.filter(checa),sig=sus.map(k=>k+o[k]).join();
  if(sus.length&&okW!==sig){dicas();okW=sig;$('#errPes').textContent='Confira os campos destacados. Se os valores estão certos, toque em Salvar de novo.';fP[sus[0]].focus();return}
  o.obs=fP.obs.value.trim();
+ const antes=marcos(pes()).filter(m=>m.p).map(m=>m.l);
  if(editPes){const i=S.pesagens.findIndex(p=>p.id===editPes);S.pesagens[i]={...S.pesagens[i],...o,u:Date.now()}}else S.pesagens.push({id:uid(),...o,u:Date.now()});
- const was=editPes;save();resetPes();toast(was?'Pesagem atualizada.':'Pesagem salva.');location.hash='#painel';renderAll()};
+ const was=editPes;save();resetPes();const novo=was?null:marcos(pes()).filter(m=>m.p&&!antes.includes(m.l)).at(-1);
+ toast(was?'Pesagem atualizada.':novo&&S.pesagens.length>1?(novo.l==='Meta'?'Parabéns, você atingiu a meta!':`Marco atingido: ${novo.l.toLowerCase()}!`):'Pesagem salva.',null,novo?5000:0);location.hash='#painel';renderAll()};
 $('#cancelPes').onclick=()=>{resetPes();location.hash='#historico'};
 function startEditPes(id){const p=S.pesagens.find(x=>x.id===id);if(!p)return;resetPes();editPes=id;
  for(const k of ['data','peso','gordura','musculo','visceral','metabolismo','idade','imc','obs'])fP[k].value=p[k]==null?'':(typeof p[k]==='number'?String(p[k]).replace('.',','):p[k]);
- $('#regTitle').textContent='Editar pesagem';dicas();$('#cancelPes').hidden=false;location.hash='#registrar'}
+ $('#regTitle').textContent='Editar pesagem'+dePessoa();dicas();$('#cancelPes').hidden=false;location.hash='#registrar'}
 
 /* ---------- medidas ---------- */
 let editMed=null;const fM=$('#fMed');
 $('#medFields').innerHTML=MED.map(m=>`<label>${m.l}<span>cm</span><input name="${m.k}" inputmode="decimal"></label>`).join('');
-function resetMed(){fM.reset();fM.data.value=nowLocal().slice(0,10);editMed=null;$('#medTitle').textContent='Medidas com fita';$('#cancelMed').hidden=true;$('#errMed').textContent=''}
+function resetMed(){fM.reset();fM.data.value=nowLocal().slice(0,10);editMed=null;$('#errMed').textContent='';abrirMed(false)}
+function abrirMed(on){$('#medForm').hidden=!on;$('#medPainel').hidden=on;$('#novaMed').hidden=on;$('#medTitle').textContent=on?(editMed?'Editar medidas':'Nova medida')+dePessoa():'Medidas'+dePessoa();
+ if(on){const A=meds().filter(x=>x.id!==editMed);for(const m of MED){const r=lastWith(A,m.k);fM[m.k].placeholder=r?`última: ${fmt(r[m.k])}`:''}}}
+$('#novaMed').onclick=()=>{abrirMed(true);scrollTo(0,0)};
 fM.onsubmit=e=>{e.preventDefault();const o={data:fM.data.value};let any=false,err='';
  for(const m of MED){const v=num(fM[m.k].value);if(v!=null){any=true;if(v<10||v>250)err=`Confira a medida de ${m.l.toLowerCase()}.`}o[m.k]=v}
  if(!any)err='Preencha ao menos uma medida.';if(!o.data)err='Informe a data.';if(err){$('#errMed').textContent=err;return}
  if(editMed){const i=S.medidas.findIndex(p=>p.id===editMed);S.medidas[i]={...S.medidas[i],...o,u:Date.now()}}else S.medidas.push({id:uid(),...o,u:Date.now()});
- const was=editMed;save();resetMed();toast(was?'Medidas atualizadas.':'Medidas salvas.');renderAll()};
-$('#cancelMed').onclick=()=>{resetMed();location.hash='#historico'};
+ const was=editMed;save();resetMed();toast(was?'Medidas atualizadas.':'Medidas salvas.');renderAll();scrollTo(0,0)};
+$('#cancelMed').onclick=()=>{const e=editMed;resetMed();scrollTo(0,0);if(e)location.hash='#historico'};
 function startEditMed(id){const p=S.medidas.find(x=>x.id===id);if(!p)return;resetMed();editMed=id;fM.data.value=p.data;
- for(const m of MED)fM[m.k].value=p[m.k]==null?'':String(p[m.k]).replace('.',',');$('#medTitle').textContent='Editar medidas';$('#cancelMed').hidden=false;location.hash='#medidas';scrollTo(0,0)}
+ for(const m of MED)fM[m.k].value=p[m.k]==null?'':String(p[m.k]).replace('.',',');abrirMed(true);location.hash='#medidas';scrollTo(0,0)}
 
-function medClass(k,v,cur){const sx=S.perfil.sexo,al=num(S.perfil.altura);
+function medClass(k,v,cur){if(menor())return{falta:F18};const sx=S.perfil.sexo,al=num(S.perfil.altura);
  if(k==='cintura'){if(!sx)return{falta:'Informe o sexo no Perfil para classificar.'};const [a,b]=sx==='M'?[94,102]:[80,88];
   const i=v<a?1:v<b?2:3;return{i,l:['','Normal','Risco aumentado','Risco muito aumentado'][i],t:['','good','warn','bad'][i],ref:`OMS: abaixo de ${a} cm é adequado; a partir de ${b} cm o risco é bem maior`}}
  if(k==='rcq'){if(!sx)return{falta:'Informe o sexo no Perfil para classificar.'};const lim=sx==='M'?.90:.85;
@@ -480,16 +574,17 @@ function renderMedAnalise(cur){const al=num(S.perfil.altura),rows=[];
  return`<h3 style="margin-top:6px">Análise das medidas</h3><div class="ana">${rows.join('')}</div><p class="mute" style="font-size:13px">Meça a cintura no ponto médio entre a última costela e o osso do quadril, ao final de uma expiração normal. Referências: OMS e NICE. Não substitui avaliação profissional.</p>`}
 
 function renderMedPainel(){const el=$('#medPainel'),A=meds();redraws=redraws.filter(f=>!f.med);
- if(!A.length){el.innerHTML='';return}
+ if(!A.length){el.innerHTML='<p class="mute">Nenhuma medida ainda. Com uma fita métrica, registre cintura e quadril para acompanhar a gordura abdominal, que a balança não mede. A cada 2 a 4 semanas já basta.</p>';return}
  const cur=A.at(-1),first=A[0];
  const cards=MED.map(m=>{const v=cur[m.k]!=null?cur[m.k]:null;const ref=lastWith(A,m.k,A.length-1);const f0=firstWith(A,m.k);if(v==null)return'';
   return`<div class="card"><span class="l">${m.l}</span><span class="v num">${fmt(v)}<small>cm</small></span><span class="d">${ref?delta(v,ref[m.k],m,'cm'):''}</span>${f0&&f0!==cur?`<span class="d mute num">início: ${fmt(f0[m.k])} cm</span>`:''}</div>`}).join('');
  const rcq=cur.cintura&&cur.quadril?cur.cintura/cur.quadril:null;
  const avail=MED.filter(m=>A.some(p=>p[m.k]!=null));if(!avail.find(m=>m.k===selMed))selMed=avail[0].k;
- el.innerHTML=`<h2>Últimas medidas · ${dShort(cur.data)}</h2><div class="grid">${cards}${rcq?`<div class="card"><span class="l">Relação cintura/quadril</span><span class="v num">${fmt(rcq,2)}</span></div>`:''}</div>
- ${renderMedAnalise(cur)}
+ el.innerHTML=`<span class="mute">Última medição em ${dLong(cur.data)}</span><div class="grid">${cards}${rcq?`<div class="card"><span class="l">Relação cintura/quadril</span><span class="v num">${fmt(rcq,2)}</span></div>`:''}</div>
+ <h3 style="margin:20px 0 8px">Evolução</h3>
  <div class="chips" id="chMed">${avail.map(m=>`<button class="chip${m.k===selMed?' on':''}" data-k="${m.k}">${m.l}</button>`).join('')}</div>
- <div class="fig" id="figM"><svg role="img" aria-label="Gráfico de medidas"></svg></div>`;
+ <div class="fig" id="figM"><svg role="img" aria-label="Gráfico de medidas"></svg></div>
+ ${renderMedAnalise(cur)}`;
  chart($('#figM'),A.filter(p=>p[selMed]!=null).map(p=>({x:+toDate(p.data),y:p[selMed]})),{u:'cm',d:1});redraws.at(-1).med=1;
  $('#chMed').onclick=e=>{const b=e.target.closest('[data-k]');if(b){selMed=b.dataset.k;renderMedPainel()}}}
 
@@ -499,18 +594,34 @@ const icoD='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="
 function renderHist(){const A=pes().reverse(),B=meds().reverse();
  const pi=A.map(p=>`<li class="item"><span class="t num">${fmt(p.peso)} kg · ${dLong(p.data)}</span><span class="s">${[p.gordura!=null&&`gord. ${fmt(p.gordura)}%`,p.musculo!=null&&`músc. ${fmt(p.musculo)}%`,p.visceral!=null&&`visc. ${p.visceral}`,p.metabolismo!=null&&`${p.metabolismo} kcal`].filter(Boolean).join(' · ')}${p.obs?' · '+esc(p.obs):''}</span><span class="a"><button class="btn ghost" aria-label="Editar" data-e="${esc(p.id)}">${icoE}</button><button class="btn ghost" aria-label="Excluir" data-d="${esc(p.id)}">${icoD}</button></span></li>`).join('');
  const mi=B.map(p=>`<li class="item"><span class="t">${dLong(p.data)}</span><span class="s">${MED.filter(m=>p[m.k]!=null).map(m=>`${m.l.toLowerCase()} ${fmt(p[m.k])}`).join(' · ')}</span><span class="a"><button class="btn ghost" aria-label="Editar" data-em="${esc(p.id)}">${icoE}</button><button class="btn ghost" aria-label="Excluir" data-dm="${esc(p.id)}">${icoD}</button></span></li>`).join('');
- $('#histBox').innerHTML=`<h3 style="margin-top:14px">Pesagens (${A.length})</h3>${pi?`<ul class="list">${pi}</ul>`:'<p class="mute">Nenhuma pesagem ainda.</p>'}<h3>Medidas (${B.length})</h3>${mi?`<ul class="list">${mi}</ul>`:'<p class="mute">Nenhuma medida ainda.</p>'}`}
+ $('#histBox').innerHTML=`<h3 style="margin-top:14px">Pesagens${esc(dePessoa())} (${A.length})</h3>${pi?`<ul class="list">${pi}</ul>`:'<p class="mute">Nenhuma pesagem ainda.</p>'}<h3>Medidas (${B.length})</h3>${mi?`<ul class="list">${mi}</ul>`:'<p class="mute">Nenhuma medida ainda.</p>'}`}
 $('#histBox').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.e)startEditPes(d.e);if(d.em)startEditMed(d.em);
- if(d.d||d.dm){const list=d.d?'pesagens':'medidas',id=d.d||d.dm,i=S[list].findIndex(x=>x.id===id);if(i<0)return;const [it]=S[list].splice(i,1);S.apagados[id]=Date.now();save();renderAll();
-  toast('Registro excluído.',()=>{delete S.apagados[id];it.u=Date.now();S[list].splice(i,0,it);save();renderAll()})}};
+ if(d.d||d.dm){const list=d.d?'pesagens':'medidas',id=d.d||d.dm,i=S[list].findIndex(x=>x.id===id);if(i<0)return;const quem=ativo,[it]=S[list].splice(i,1);D.apagados[id]=Date.now();save();renderAll();
+  toast('Registro excluído.',()=>{delete D.apagados[id];it.u=Date.now();pessoa(quem)?.[list].splice(i,0,it);save();renderAll()})}};
 
 /* ---------- perfil e backup ---------- */
 const fF=$('#fPerf');
-function fillPerf(){for(const k of ['nome','sexo','nasc','altura','metaPeso','metaGordura'])fF[k].value=S.perfil[k]??''}
-fF.onsubmit=e=>{e.preventDefault();const p={};for(const k of ['nome','sexo','nasc'])p[k]=fF[k].value.trim();for(const k of ['altura','metaPeso','metaGordura'])p[k]=num(fF[k].value);
+function avisoMeta(){const a=$('#avisoMeta'),t=menor()?F18:metaBaixa()?'Sua meta de peso fica abaixo da faixa saudável da OMS para sua altura. O app não calcula previsão para ela.':'';a.textContent=t;a.hidden=!t}
+function renderPessoas(){const L=ids(),n=L.length>1;$('#quemN').textContent=n?nomeDe(ativo):'Minha evolução';
+ let c=$('#quem .chev');if(n&&!c)$('#quem').insertAdjacentHTML('beforeend',chev.replace('class="chev"','class="chev" style="transform:rotate(90deg)"'));if(!n&&c)c.remove();
+ $('#quem').setAttribute('aria-label',n?`Pessoa: ${nomeDe(ativo)}. Trocar`:'Ir para o Painel');$('#perfT').textContent=n?`Perfil${dePessoa()}`:'Perfil e metas';
+ $('#pessoasBox').innerHTML=listaPessoas()+`<div class="actions"><button class="btn alt" data-nova>Adicionar pessoa</button>${ativo!=='p1'?`<button class="btn ghost bad" data-exc>Excluir perfil${esc(dePessoa())}</button>`:''}</div>`}
+function listaPessoas(){return`<ul class="pess">${ids().map(id=>{const u=[...pessoa(id).pesagens].sort((a,b)=>a.data.localeCompare(b.data)).at(-1),n=nomeDe(id);return`<li><button data-id="${esc(id)}" class="${id===ativo?'on':''}"${id===ativo?' aria-current="true"':''}><span class="av">${esc([...n][0].toUpperCase())}</span><span><b>${esc(n)}</b><small>${u?`${fmt(u.peso)} kg em ${dShort(u.data)}`:'Sem pesagens'}</small></span>${id===ativo?'<span class="at">Ativo</span>':''}</button></li>`}).join('')}</ul>`}
+function trocar(id){if(ativo!=='p1'&&ativo!==id&&S&&!S.perfil.nome&&!S.pesagens.length&&!S.medidas.length)delete D.outros[ativo]; /* cadastro abandonado */
+ apontar(id);ls.set('pessoa',ativo);W={n:0,d:{}};resetPes();resetMed();if($('#dlg').open)$('#dlg').close();if(location.hash.startsWith('#m-')||location.hash==='#perfil')location.hash='#painel';renderAll();scrollTo(0,0)}
+function novaPessoa(){const id='u'+uid();D.outros[id]={perfil:{},perfilU:Date.now(),c:Date.now(),pesagens:[],medidas:[]};trocar(id);location.hash='#painel'}
+function excluirPessoa(){const id=ativo,p=pessoa(id),n=nomeDe(id),d=$('#dlg');if(id==='p1')return;
+ d.innerHTML=`<h2 id="dlgT">Excluir o perfil de ${esc(n)}?</h2><p>Isso apaga ${p.pesagens.length} ${p.pesagens.length===1?'pesagem':'pesagens'} e ${p.medidas.length} ${p.medidas.length===1?'registro de medidas':'registros de medidas'} deste aparelho${G.on?' e do Google Drive':''}. Não dá para desfazer.</p><div class="actions"><button class="btn" id="dSim" style="background:#b3184e">Excluir</button><button class="btn alt" id="dNao">Cancelar</button></div>`;
+ $('#dNao').onclick=()=>d.close();$('#dSim').onclick=()=>{D.apagados[id]=Date.now();delete D.outros[id];trocar('p1');save();toast(`Perfil de ${n} excluído.`)};d.showModal()}
+function cliquePessoas(e){const b=e.target.closest('button');if(!b)return;if(b.dataset.id)trocar(b.dataset.id);else if('nova' in b.dataset)novaPessoa();else if('exc' in b.dataset)excluirPessoa()}
+$('#pessoasBox').onclick=cliquePessoas;
+$('#quem').onclick=()=>{if(ids().length<2){location.hash='#painel';return}const d=$('#dlg');d.innerHTML=`<h2 id="dlgT">Quem está usando?</h2><div id="dlgL">${listaPessoas()}<div class="actions"><button class="btn alt" data-nova>Adicionar pessoa</button></div></div>`;$('#dlgL').onclick=cliquePessoas;d.showModal()};
+$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
+function fillPerf(){avisoMeta();renderPessoas();for(const k of ['nome','sexo','nasc','altura','metaPeso','metaGordura'])fF[k].value=S.perfil[k]??''}
+fF.onsubmit=e=>{e.preventDefault();const p={};for(const k of ['nome','sexo','nasc'])p[k]=fF[k].value.trim();for(const k of ['metaPeso','metaGordura'])p[k]=num(fF[k].value);p.altura=alturaCm(fF.altura.value);
  S.perfil=p;S.perfilU=Date.now();save();toast('Perfil salvo.');renderAll()};
-const backup=()=>JSON.stringify({app:'minha-evolucao',versao:1,exportado:new Date().toISOString(),...S},null,1);
+const backup=()=>JSON.stringify({app:'minha-evolucao',versao:3,exportado:new Date().toISOString(),...D},null,1);
 function csv(){const h=['data','peso_kg','gordura_pct','gordura_kg','massa_magra_kg','musculo_pct','musculo_kg','visceral','metabolismo_kcal','idade_corporal','imc','obs'];
  const f=(v,d=1)=>v==null?'':String(+v.toFixed(d)).replace('.',',');
  const rows=pes().map(p=>[p.data.replace('T',' '),f(p.peso),f(p.gordura),f(p.gorduraKg),f(p.magraKg),f(p.musculo),f(p.musculoKg),f(p.visceral,0),f(p.metabolismo,0),f(p.idade,0),f(p.imc),'"'+(p.obs||'').replace(/"/g,'""')+'"'].join(';'));
@@ -521,10 +632,13 @@ async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Cop
 const stamp=()=>nowLocal().slice(0,10);
 $('#bJson').onclick=()=>download(backup(),`minha-evolucao-${stamp()}.json`,'application/json');
 $('#cJson').onclick=()=>copy(backup());
-$('#bCsv').onclick=()=>download(csv(),`minha-evolucao-${stamp()}.csv`,'text/csv;charset=utf-8');
+$('#bCsv').onclick=()=>download(csv(),`minha-evolucao${ids().length>1?'-'+nomeDe(ativo).replace(/[^\p{L}\d]+/gu,'-'):''}-${stamp()}.csv`,'text/csv;charset=utf-8');
 $('#cCsv').onclick=()=>copy(csv());
 function restore(txt){try{const o=JSON.parse(txt);if(!Array.isArray(o.pesagens)||!Array.isArray(o.medidas))throw 0;
-  const now=Date.now();S={perfil:o.perfil||{},perfilU:now,pesagens:o.pesagens.map(x=>({...x,u:now})),medidas:o.medidas.map(x=>({...x,u:now})),apagados:{}};save();renderAll();$('#errImp').textContent='';toast(`Backup restaurado: ${S.pesagens.length} pesagens.`)}
+  const now=Date.now(),lim=x=>({perfil:x.perfil||{},perfilU:now,...(x.c?{c:x.c}:{}),pesagens:(x.pesagens||[]).map(r=>({...r,u:now})),medidas:(x.medidas||[]).map(r=>({...r,u:now}))});
+  if(o.outros)D={...lim(o),apagados:{},outros:Object.fromEntries(Object.entries(o.outros).map(([k,x])=>[k,lim(x)]))};
+  else Object.assign(S,lim(o)); /* backup antigo, de uma pessoa só: entra na pessoa ativa */
+  apontar();save();resetPes();resetMed();renderAll();$('#errImp').textContent='';toast(`Backup restaurado: ${ids().reduce((a,i)=>a+pessoa(i).pesagens.length,0)} pesagens.`)}
  catch(e){$('#errImp').textContent='Esse arquivo não parece um backup deste app.'}}
 $('#impFile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(restore);e.target.value=''};
 $('#impPaste').onclick=()=>restore($('#impTxt').value);
@@ -551,18 +665,23 @@ async function findFile(){const q=encodeURIComponent(`name='${DRIVE_FILE}' and t
 async function pull(){const r=await api(`https://www.googleapis.com/drive/v3/files/${G.fileId}?alt=media`);
  if(r.status===404){G.fileId=null;ls.set('g.file',null);return null}if(!r.ok)throw new Error('Erro ao ler os dados do Drive.');
  try{return await r.json()}catch(e){return null}}
-async function push(){const body=JSON.stringify({app:'minha-evolucao',versao:2,salvo:new Date().toISOString(),...S});
+async function push(){const body=JSON.stringify({app:'minha-evolucao',versao:3,salvo:new Date().toISOString(),...D});
  if(G.fileId){const r=await api(`https://www.googleapis.com/upload/drive/v3/files/${G.fileId}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});
   if(r.status===404){G.fileId=null;ls.set('g.file',null);return push()}if(!r.ok)throw new Error('Erro ao gravar no Drive.');return}
  const b='bnd'+Math.random().toString(36).slice(2),meta=JSON.stringify({name:DRIVE_FILE,mimeType:'application/json'});
  const r=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':`multipart/related; boundary=${b}`},
   body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`});
  if(!r.ok)throw new Error('Erro ao criar o arquivo no Drive.');G.fileId=(await r.json()).id;ls.set('g.file',G.fileId)}
-function merge(a,b){const ap={...(a.apagados||{})};for(const[k,v]of Object.entries(b.apagados||{}))ap[k]=Math.max(ap[k]||0,v);
+function mergePessoa(a,b,ap){
  const ml=(x,y)=>{const m=new Map();for(const it of [...(x||[]),...(y||[])]){const c=m.get(it.id);if(!c||(it.u||0)>(c.u||0))m.set(it.id,it)}
   return[...m.values()].filter(it=>!(ap[it.id]&&ap[it.id]>=(it.u||0)))};
- const bp=(b.perfilU||0)>(a.perfilU||0);
- return{perfil:bp?(b.perfil||{}):(a.perfil||{}),perfilU:Math.max(a.perfilU||0,b.perfilU||0),pesagens:ml(a.pesagens,b.pesagens),medidas:ml(a.medidas,b.medidas),apagados:ap}}
+ const bp=(b.perfilU||0)>(a.perfilU||0),c=a.c||b.c;
+ return{perfil:(bp?b.perfil:a.perfil)||{},perfilU:Math.max(a.perfilU||0,b.perfilU||0),...(c?{c}:{}),pesagens:ml(a.pesagens,b.pesagens),medidas:ml(a.medidas,b.medidas)}}
+function merge(a,b){const ap={...(a.apagados||{})};for(const[k,v]of Object.entries(b.apagados||{}))ap[k]=Math.max(ap[k]||0,v);
+ const ao=a.outros||{},bo=b.outros||{},outros={};
+ for(const id of new Set([...Object.keys(ao),...Object.keys(bo)])){const p=mergePessoa(ao[id]||{},bo[id]||{},ap),u=Math.max(p.perfilU,...p.pesagens.map(x=>x.u||0),...p.medidas.map(x=>x.u||0));
+  if(!(ap[id]&&ap[id]>=u))outros[id]=p}
+ return{...mergePessoa(a,b,ap),apagados:ap,outros}}
 async function sync(interactive){
  if(!GOOGLE_CLIENT_ID||(!G.on&&!interactive))return;
  if(G.busy){G.again=true;return}G.busy=true;setSync('busy');
@@ -570,7 +689,7 @@ async function sync(interactive){
   if(!await getToken(interactive)){setSync('pending');return}
   if(!G.fileId){G.fileId=await findFile();ls.set('g.file',G.fileId)}
   const remote=G.fileId?await pull():null;
-  if(remote&&Array.isArray(remote.pesagens)){const before=JSON.stringify(S);S=merge(S,remote);if(JSON.stringify(S)!==before){await saveLocal();renderAll()}}
+  if(remote&&Array.isArray(remote.pesagens)){const before=JSON.stringify(D),era=ativo;D=merge(D,remote);apontar();if(ativo!==era){ls.set('pessoa',ativo);resetPes();resetMed()}if(JSON.stringify(D)!==before){await saveLocal();renderAll()}}
   await push();
   if(!G.on){G.on=true;ls.set('g.on','1')}
   G.last=Date.now();ls.set('g.last',String(G.last));setSync('ok')}
@@ -600,9 +719,9 @@ function demo(){const n=13,start=Date.now()-(n-1)*7*864e5;
   S.pesagens.push({id:uid(),ex:1,u:Date.now(),data:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T07:10`,peso:w,gordura:+(31.8-3.9*t+Math.sin(i)*.3).toFixed(1),musculo:+(30.1+1.6*t).toFixed(1),visceral:Math.round(12-3*t),metabolismo:Math.round(1830-22*t),idade:Math.round(49-4*t),imc:null,obs:''})}
  [[0,104,96,108,106,36,61,40],[6,100,92.5,106,105,36.5,60,40],[12,96.5,89,104.5,104,37,59.5,40.5]].forEach(([wk,...v])=>{const d=new Date(start+wk*7*864e5);
   S.medidas.push({id:uid(),ex:1,u:Date.now(),data:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,...Object.fromEntries(MED.map((m,j)=>[m.k,v[j]]))})});
- if(!S.perfil.altura){S.perfil={sexo:'M',nasc:'1984-05-10',altura:176,metaPeso:84,metaGordura:25,ex:1};S.perfilU=Date.now()}save();renderAll()}
-let tt;function toast(msg,undo){clearTimeout(tt);const b=$('#toastBox');b.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button>Desfazer</button>':''}</div>`;
- if(undo)b.querySelector('button').onclick=()=>{undo();b.innerHTML=''};tt=setTimeout(()=>b.innerHTML='',undo?6000:2600)}
+ if(!S.perfil.altura){S.perfil={nome:S.perfil.nome||'',sexo:'M',nasc:'1984-05-10',altura:176,metaPeso:84,metaGordura:25,ex:1};S.perfilU=Date.now()}save();renderAll()}
+let tt;function toast(msg,undo,ms){clearTimeout(tt);const b=$('#toastBox');b.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button>Desfazer</button>':''}</div>`;
+ if(undo)b.querySelector('button').onclick=()=>{undo();b.innerHTML=''};tt=setTimeout(()=>b.innerHTML='',ms||(undo?6000:2600))}
 const VIEWS=['painel','registrar','medidas','historico','perfil','metrica'];
 let vista='',yPainel=0,doPainel=false;try{history.scrollRestoration='manual'}catch(e){}
 function route(){const h=location.hash.slice(1),k=h.startsWith('m-')&&M.some(m=>m.k===h.slice(2))?h.slice(2):null,v=k?'metrica':VIEWS.includes(h)&&h!=='metrica'?h:'painel',id=k?h:v,antes=vista;
@@ -612,7 +731,7 @@ function route(){const h=location.hash.slice(1),k=h.startsWith('m-')&&M.some(m=>
  document.querySelectorAll('nav a').forEach(a=>{const on=a.dataset.v===(k?'painel':v);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  if(k)renderMetrica(k);if(v==='registrar'&&id!==antes)dicas();vista=id;redraws.forEach(f=>f());
  if(id!==antes)scrollTo(0,v==='painel'&&antes.startsWith('m-')?yPainel:0)}
-function renderAll(){renderPainel();renderMedPainel();renderHist();fillPerf();route()}
+function renderAll(){if(!editPes)$('#regTitle').textContent='Nova pesagem'+dePessoa();if($('#medForm').hidden)$('#medTitle').textContent='Medidas'+dePessoa();renderPainel();renderMedPainel();renderHist();fillPerf();route()}
 addEventListener('hashchange',route);
 
 let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#installBtn').hidden=false});
@@ -620,7 +739,7 @@ $('#installBtn').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 try{navigator.storage?.persist?.()}catch(e){}
 
-load().then(v=>{if(v)S={...DEF,...v,apagados:v.apagados||{}};resetPes();resetMed();renderAll();setSync(G.on?(G.token?'busy':'pending'):'idle');if(G.on)sync(false)});
+load().then(v=>{if(v)D=carregar(v);apontar(ls.get('pessoa')||'p1');resetPes();resetMed();renderAll();setSync(G.on?(G.token?'busy':'pending'):'idle');if(G.on)sync(false)});
 }
 </script>
 </body>

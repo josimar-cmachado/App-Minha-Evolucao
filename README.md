@@ -8,6 +8,9 @@ PWA pessoal para registrar as medições da balança Omron HBF-514C (sem Bluetoo
 - Medidas com fita: cintura, abdômen, quadril, peito, braço, coxa, panturrilha e relação cintura/quadril
 - Painel com variações (vs. anterior e vs. início), progresso da meta e gráficos por período
 - Histórico com editar, excluir e desfazer
+- Vários perfis (pessoas), cada um com histórico, metas e análises próprios
+- Primeiro acesso guiado, previsão da meta e marcos de progresso
+- Menores de 18 anos: só registro e gráficos, sem metas nem classificação
 - Backup/restauração em JSON e exportação CSV (separador `;`, abre direto no Excel em português)
 - Funciona offline e pode ser instalado na tela inicial
 - Sincronização automática com o Google Drive (Perfil > Conectar Google Drive), no arquivo `Minha evolução - dados.json`
@@ -35,3 +38,4 @@ Depois de mudar qualquer arquivo, aumente a versão em `sw.js` (`minha-evolucao-
 - O ID do cliente OAuth fica em `GOOGLE_CLIENT_ID`, no início do script do `index.html`. Ele é público por natureza; a chave secreta não é usada nem deve ir para o repositório.
 - O app está em modo "Testando": só os e-mails cadastrados em Google Auth Platform > Público-alvo > Usuários de teste conseguem conectar.
 - A sincronização junta os registros dos dois lados pela data da última alteração de cada um, inclusive exclusões.
+- A pessoa principal fica na raiz do JSON; as demais, em `outros`. Todos os perfis vão para o mesmo arquivo, no Drive de quem conectou.
