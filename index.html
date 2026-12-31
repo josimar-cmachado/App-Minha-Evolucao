@@ -17,15 +17,15 @@
    PICTURE: o número atual enorme no bloco verde + gráfico de evolução
    COLOUR/TYPE: branco, esmeralda #007a4d, rosa #ffd6e0, preto; Schibsted Grotesk
    LAYOUT: coluna única de app, navegação inferior fixa */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#111,#e9f5ef);--mute:light-dark(#5d6b65,#9db3a8);--line:light-dark(#e3e8e5,#173326);--em:#007a4d;--em2:light-dark(#00a86b,#2fd08e);--pink:light-dark(#ffd6e0,#3a1d27);--pinkink:light-dark(#5a1c30,#ffd6e0);--card:light-dark(#f5f8f6,#0a2017);--bad:light-dark(#c2255c,#ff7aa2)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#111,#e9f5ef);--mute:light-dark(#5d6b65,#9db3a8);--line:light-dark(#e3e8e5,#173326);--em:#007a4d;--em2:light-dark(#00a86b,#2fd08e);--pink:light-dark(#ffd6e0,#3a1d27);--pinkink:light-dark(#5a1c30,#ffd6e0);--card:light-dark(#f5f8f6,#0a2017);--bad:light-dark(#c2255c,#ff7aa2);--ok:light-dark(#00704a,#2fd08e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance}h2{font-size:26px;font-weight:800}h3{font-size:17px;font-weight:600}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}.mute{color:var(--mute)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--em2);outline-offset:2px}
-.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--em);color:#fff;font-weight:600}.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.ghost{background:none;color:var(--em2);padding:0 8px}
-.good{color:var(--em2)}.bad{color:var(--bad)}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--em);color:#fff;font-weight:600}.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.ghost{background:none;color:var(--ok);padding:0 8px}
+.good{color:var(--ok)}.bad{color:var(--bad)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -53,9 +53,9 @@ header .wrap{display:flex;align-items:center;gap:12px;justify-content:space-betw
 .fig{position:relative;height:260px;margin:4px 0 8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .note{background:var(--pink);color:var(--pinkink);border-radius:12px;padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
 .empty{text-align:center;padding:40px 10px;display:grid;gap:14px;justify-items:center}
-.en{font-size:11px;letter-spacing:.02em;color:var(--mute);font-weight:600}
+.en{font-size:13px;color:var(--mute);font-weight:600}
 .tag{display:inline-flex;align-items:center;gap:5px;width:fit-content;font-size:12px;font-weight:600;padding:2px 9px;border-radius:10px;white-space:nowrap}
-.t-good{background:color-mix(in srgb,var(--em2) 18%,transparent);color:var(--em2)}
+.t-good{background:color-mix(in srgb,var(--em2) 18%,transparent);color:var(--ok)}
 .t-warn{background:color-mix(in srgb,#f59f00 20%,transparent);color:light-dark(#9a5800,#ffc14d)}
 .t-bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
 .t-info{background:var(--line);color:var(--mute)}
@@ -65,16 +65,36 @@ header .wrap{display:flex;align-items:center;gap:12px;justify-content:space-betw
 .ins summary::-webkit-details-marker{display:none}
 .ins summary .n{font-weight:600}.ins summary .s{grid-column:1/-1;font-size:14px;color:var(--mute)}
 .ins .b{padding:0 14px 14px;display:grid;gap:8px;font-size:15px}.ins .b p{margin:0}.ins .b .k{display:block;font-size:12px;font-weight:600;color:var(--mute)}
-.sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;font-size:15px}
-.sum ul{margin:0;padding-left:18px}
+.att{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px 4px;margin:14px 0 22px}
+.att h3{margin-bottom:4px}.att p{margin:6px 0 10px;font-size:15px}
+.att a{display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:48px;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:15px}
+.rows{margin:6px 0 22px;border-top:1px solid var(--line)}
+.row1{display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:2px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.row1 .n{font-weight:600;line-height:1.25}.row1 .n .en{display:block}.row1 .v{text-align:right;font-size:22px;font-weight:800;line-height:1.2}
+.row1 .v small,.dv small{font-size:14px;font-weight:600;color:var(--mute)}.row1 .d{display:block;font-size:13px;font-weight:400}
+.row1 .x{grid-column:1/3;display:flex;gap:12px;align-items:center;margin-top:6px}.row1 .x .rg{flex:1}
+.chev{color:var(--mute);width:18px;height:18px;flex:none}
+.rg{position:relative;display:flex;gap:3px;height:8px}.rg i{flex:1;border-radius:4px;opacity:.55}.rg i.on{opacity:1}
+.z-good{background:var(--em2)}.z-warn{background:#f2a516}.z-bad{background:var(--bad)}
+.rg b{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--ink)}
+.rgb{margin:18px 0 22px}.rgb .rg{height:14px}.rgb .rg i{border-radius:5px}.rgb .rg b{top:-5px;width:24px;height:24px;margin-left:-12px;border-width:4px}
+.rgl{display:flex;gap:3px;margin-top:10px;font-size:13px;line-height:1.25;text-align:center}.rgl span{flex:1;color:var(--mute)}.rgl span.on{color:var(--ink);font-weight:600}.rgl em{display:block;font-style:normal;font-weight:400}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--ok);font-weight:600;text-decoration:none;margin:-10px 0 4px}
+.dv{font-size:clamp(44px,13vw,64px);font-weight:800;line-height:1.05;margin:10px 0 8px}.dv small{font-size:20px}
+.cmp{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:15px;margin:10px 0 0}
+.txt{display:grid;gap:14px;margin:20px 0}.txt h3{margin-bottom:4px}.txt p{margin:0;max-width:66ch}
+.hint{display:block;font-size:13px;font-weight:400;color:var(--mute)}.warn{color:light-dark(#8a4f00,#ffc14d)}
+.warn button{display:block;margin-top:4px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid currentColor;background:none;font-weight:600}
+input.w{border-color:#f2a516}
 </style>
 <main class="wrap">
 <section class="view" id="v-painel"></section>
+<section class="view" id="v-metrica"></section>
 
 <style>
 form{display:grid;gap:14px}
 .f2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-label{display:grid;gap:4px;font-size:14px;font-weight:600}label span{font-weight:400;color:var(--mute);font-size:13px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}label>span{font-weight:400;color:var(--mute);font-size:13px}
 input,select,textarea{min-height:48px;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);width:100%}
 input.big{font-size:28px;font-weight:800;min-height:64px}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
@@ -90,10 +110,10 @@ input.big{font-size:28px;font-weight:800;min-height:64px}
 <div class="f2">
 <label>Gordura corporal (%)<span class="en">visor: BODY FAT</span><input name="gordura" inputmode="decimal" placeholder="ex.: 28,4"></label>
 <label>Músculo esquelético (%)<span class="en">visor: SKELETAL MUSCLE</span><input name="musculo" inputmode="decimal" placeholder="ex.: 31,2"></label>
-<label>Gordura visceral<span class="en">visor: VISCERAL FAT · nível 1 a 30</span><input name="visceral" inputmode="numeric" placeholder="ex.: 9"></label>
-<label>Metabolismo em repouso<span class="en">visor: RESTING METABOLISM (RM) · kcal</span><input name="metabolismo" inputmode="numeric" placeholder="ex.: 1780"></label>
-<label>Idade corporal<span class="en">visor: BODY AGE · anos</span><input name="idade" inputmode="numeric" placeholder="ex.: 42"></label>
-<label>IMC<span class="en">visor: BMI · vazio = calculado pela altura</span><input name="imc" inputmode="decimal" placeholder="auto"></label>
+<label>Gordura visceral<span class="en">visor: VISCERAL FAT</span><input name="visceral" inputmode="numeric" placeholder="ex.: 9"></label>
+<label>Metabolismo (kcal)<span class="en">visor: RESTING METABOLISM</span><input name="metabolismo" inputmode="numeric" placeholder="ex.: 1780"></label>
+<label>Idade corporal<span class="en">visor: BODY AGE</span><input name="idade" inputmode="numeric" placeholder="ex.: 42"></label>
+<label>IMC<span class="en">visor: BMI (opcional)</span><input name="imc" inputmode="decimal" placeholder="auto"></label>
 </div>
 <label>Observação<span>opcional</span><input name="obs" maxlength="140" placeholder="ex.: depois de viagem"></label>
 <p class="err" id="errPes"></p>
@@ -138,7 +158,7 @@ input.big{font-size:28px;font-weight:800;min-height:64px}
 <h2 style="margin-top:32px">Google Drive</h2>
 <div class="card" id="driveBox" style="margin-top:12px;gap:10px"></div>
 <h2 style="margin-top:32px">Backup dos dados</h2>
-<p class="mute" style="font-size:15px">Os dados ficam só neste aparelho. Faça um backup de vez em quando: se o navegador for limpo, é ele que recupera o histórico.</p>
+<p class="mute" style="font-size:15px">Os dados ficam neste aparelho e, se você conectar, também no seu Google Drive. Sem o Drive, faça um backup de vez em quando: se o navegador for limpo, é ele que recupera o histórico.</p>
 <div class="actions">
 <button class="btn" id="bJson">Baixar backup (JSON)</button><button class="btn alt" id="cJson">Copiar backup</button>
 <button class="btn alt" id="bCsv">Baixar CSV para Excel</button><button class="btn alt" id="cCsv">Copiar CSV</button>
@@ -157,7 +177,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px s
 nav .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding:0 4px}
 nav a{display:grid;justify-items:center;gap:2px;padding:8px 0 10px;color:var(--mute);text-decoration:none;font-size:12px;min-height:60px}
 nav a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav a.on{color:var(--em2);font-weight:600}
+nav a.on{color:var(--ok);font-weight:600}
 </style>
 <nav><div class="wrap">
 <a href="#painel" data-v="painel"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8"/><path d="M3 21h18"/></svg>Painel</a>
@@ -178,7 +198,7 @@ const M=[
  {k:'musculo',l:'Músculo esquelético',en:'SKELETAL MUSCLE',u:'%',d:1,g:1},
  {k:'musculoKg',l:'Músculo (kg)',en:'calculado',u:'kg',d:1,g:1},
  {k:'visceral',l:'Gordura visceral',en:'VISCERAL FAT',u:'nível',d:0,g:-1},
- {k:'metabolismo',l:'Metabolismo em repouso',en:'RESTING METABOLISM',u:'kcal',d:0,g:1},
+ {k:'metabolismo',l:'Metabolismo em repouso',en:'RESTING METABOLISM',u:'kcal',d:0,g:0},
  {k:'idade',l:'Idade corporal',en:'BODY AGE',u:'anos',d:0,g:-1},
  {k:'imc',l:'IMC',en:'BMI',u:'',d:1,g:-1}];
 const MED=[
@@ -224,9 +244,10 @@ const meds=()=>[...S.medidas].sort((a,b)=>a.data.localeCompare(b.data));
 const firstWith=(arr,k)=>arr.find(p=>p[k]!=null);
 const lastWith=(arr,k,before)=>{for(let i=(before??arr.length)-1;i>=0;i--)if(arr[i][k]!=null)return arr[i];return null};
 function delta(cur,ref,m,unit=m.u){if(cur==null||ref==null)return'';const d=cur-ref;if(Math.abs(d)<(m.d===0?.5:.05))return`<span class="mute">sem mudança</span>`;
- const cls=m.g===0?'mute':(d*m.g>0?'good':'bad');return`<span class="${cls} num">${d>0?'▲ +':'▼ −'}${fmt(Math.abs(d),m.d??1)} ${unit}</span>`}
-const viscClass=v=>v==null?'':v<=9?'normal':v<=14?'alto':'muito alto';
-const imcClass=v=>v==null?'':v<18.5?'abaixo do peso':v<25?'normal':v<30?'sobrepeso':'obesidade';
+ const cls=m.g===0?'mute':(d*m.g>0?'good':'bad');return`<span class="${cls} num">${d>0?'▲ +':'▼ −'}${fmt(Math.abs(d),m.d??1)} ${unit==='nível'&&Math.abs(d)>1?'níveis':unit==='anos'&&Math.abs(d)===1?'ano':unit}</span>`}
+/* peso e IMC: a direção boa depende da meta */
+const dir=m=>{if(m.k!=='peso'&&m.k!=='imc')return m;const g=num(S.perfil.metaPeso),f=pes()[0];return g!=null&&f&&g>f.peso?{...m,g:1}:m};
+const valor=(m,v)=>m.k==='visceral'?`<small style="margin:0 5px 0 0">nível</small>${fmt(v,0)}`:`${fmt(v,m.d)}${m.u?`<small style="margin-left:4px">${m.u}</small>`:''}`;
 
 /* ---------- gráfico SVG ---------- */
 let redraws=[];
@@ -250,40 +271,53 @@ function chart(box,pts,{u='',d=1,goal=null}={}){
 const ro=new ResizeObserver(()=>redraws.forEach(f=>f()));ro.observe(document.body);
 
 /* ---------- painel ---------- */
-let selM='peso',selP=90,selMed='cintura';
+let selP=90,selMed='cintura';
+const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const periodo=id=>`<div class="chips" id="${id}">${[[30,'30 dias'],[90,'90 dias'],[365,'1 ano'],[0,'Tudo']].map(([v,l])=>`<button class="chip${v===selP?' on':''}" aria-pressed="${v===selP}" data-p="${v}">${l}</button>`).join('')}</div>`;
+function drawMetric(box,m,A,flag){const lim=selP?Date.now()-selP*864e5:0;
+ const pts=A.filter(p=>p[m.k]!=null&&toDate(p.data)>=lim).map(p=>({x:+toDate(p.data),y:p[m.k]}));
+ chart(box,pts,{u:m.u,d:m.d,goal:m.k==='peso'?num(S.perfil.metaPeso):m.k==='gordura'?num(S.perfil.metaGordura):null});redraws.at(-1)[flag]=1}
+function titulo(first,cur){const dt=` desde ${dShort(first.data)}`,w=first.peso-cur.peso,f=first.gorduraKg!=null&&cur.gorduraKg!=null?first.gorduraKg-cur.gorduraKg:null;
+ const k=x=>fmt(Math.abs(x))+' kg',tem=f!=null&&Math.abs(f)>=.05;
+ if(Math.abs(w)<.05)return`Seu peso está estável${dt}${tem?`, e a gordura ${f>0?'caiu':'subiu'} ${k(f)}`:''}`;
+ const a=`Você ${w>0?'perdeu':'ganhou'} ${k(w)}`;
+ if(!tem)return a+dt;
+ return w*f>0&&Math.abs(f)<=Math.abs(w)?`${a}, sendo ${k(f)} de gordura,${dt}`:`${a}${dt}, e a gordura ${f>0?'caiu':'subiu'} ${k(f)}`}
 function renderPainel(){
  const el=$('#v-painel'),A=pes();redraws=redraws.filter(f=>!f.painel);
  if(!A.length){el.innerHTML=`<div class="empty"><h2>Comece pela primeira pesagem</h2><p class="mute">Suba na balança, anote os números do visor e registre aqui. O painel mostra sua evolução a partir da segunda medição.</p><a class="btn" href="#registrar" style="display:inline-grid;place-items:center;text-decoration:none">Registrar pesagem</a><button class="btn alt" id="demo">Ver com dados de exemplo</button></div>`;
   $('#demo').onclick=demo;return}
- const cur=A.at(-1),first=A[0],prev=A.length>1?A.at(-2):null,P=S.perfil;
- const lost=first.peso-cur.peso,fatLost=(first.gorduraKg!=null&&cur.gorduraKg!=null)?first.gorduraKg-cur.gorduraKg:null;
- let title=A.length<2?`Primeira pesagem registrada em ${dShort(cur.data)}`:
-  `${lost>=0?'Você perdeu':'Você ganhou'} ${fmt(Math.abs(lost))} kg${fatLost!=null?`, com ${fatLost>=0?'−':'+'}${fmt(Math.abs(fatLost))} kg de gordura`:''} desde ${dShort(first.data)}`;
- const meta=num(P.metaPeso);let bar='';
- if(meta!=null&&first.peso!==meta){const pr=Math.max(0,Math.min(1,(first.peso-cur.peso)/(first.peso-meta)));bar=`<div class="bar" role="progressbar" aria-valuenow="${Math.round(pr*100)}" aria-valuemin="0" aria-valuemax="100"><b style="width:${pr*100}%"></b></div><div class="row"><span>${Math.round(pr*100)}% da meta de ${fmt(meta)} kg</span><span class="num">faltam ${fmt(Math.max(0,Math.abs(cur.peso-meta)))} kg</span></div>`}
- const wDelta=(r)=>{if(!r)return'—';const d=cur.peso-r.peso;return`${d>0?'+':d<0?'−':''}${fmt(Math.abs(d))} kg`};
- const ex=S.pesagens.some(p=>p.ex)?`<div class="note"><span>Você está vendo dados de exemplo.</span><button class="btn alt" id="clrDemo" style="min-height:36px">Apagar exemplo</button></div>`:'';
- const cards=M.filter(m=>m.k!=='peso').map(m=>{const v=cur[m.k];if(v==null)return'';const pr=prev&&lastWith(A,m.k,A.length-1);
-  const c=classify(m.k,v,cur);
-  return`<div class="card"><span class="l">${m.l}</span><span class="en">${m.en}</span><span class="v num">${fmt(v,m.d)}<small>${m.u}</small></span>${c&&!c.falta?tag(c):''}<span class="d">${pr?delta(v,pr[m.k],m):'<span class="mute">primeiro registro</span>'}</span></div>`}).join('');
- const avail=M.filter(m=>A.some(p=>p[m.k]!=null));if(!avail.find(m=>m.k===selM))selM='peso';
+ const cur=A.at(-1),first=A[0],prev=A.length>1?A.at(-2):null,meta=num(S.perfil.metaPeso);
+ const title=A.length<2?`Primeira pesagem registrada em ${dShort(cur.data)}`:titulo(first,cur);
+ let bar='';
+ if(meta!=null&&first.peso!==meta){const raw=(first.peso-cur.peso)/(first.peso-meta),pr=Math.max(0,Math.min(1,raw)),pc=raw>=1?100:Math.min(99,Math.round(pr*100));
+  bar=`<div class="bar" role="progressbar" aria-label="Progresso até a meta" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><b style="width:${pr*100}%"></b></div><div class="row"><span>${raw>=1?`Meta de ${fmt(meta)} kg atingida`:`${pc}% da meta de ${fmt(meta)} kg`}</span>${raw>=1?'':`<span class="num">faltam ${fmt(Math.abs(cur.peso-meta))} kg</span>`}</div>`}
+ const wDelta=r=>{if(!r)return'—';const d=cur.peso-r.peso;return`${d>=.05?'+':d<=-.05?'−':''}${fmt(Math.abs(d))} kg`};
+ const ex=S.pesagens.some(p=>p.ex)?`<div class="note"><span>Você está vendo dados de exemplo.</span><button class="btn alt" id="clrDemo" style="min-height:44px">Apagar exemplo</button></div>`:'';
+ const linha=k=>{const m=M.find(x=>x.k===k),p=lastWith(A,k);if(!p)return'';const v=p[k],r=lastWith(A,k,A.indexOf(p)),c=classify(k,v,p),rg=regua(k,v,p);
+  return`<a class="row1" href="#m-${k}"><span class="n">${m.l}${m.en==='calculado'?'':`<span class="en">${m.en}</span>`}</span><span class="v num">${valor(m,v)}<span class="d">${p!==cur?`<span class="mute">em ${dShort(p.data)}</span>`:r?delta(v,r[k],dir(m)):'<span class="mute">primeiro registro</span>'}</span></span>${chev}${c&&!c.falta?`<span class="x">${rg}${tag(c)}</span>`:''}</a>`};
+ const bal=['gordura','musculo','visceral','metabolismo','idade','imc'].map(linha).join(''),calc=['gorduraKg','magraKg','musculoKg'].map(linha).join('');
  el.innerHTML=`${ex}<h1 class="title">${esc(title)}</h1>
- <div class="hero"><span>Peso <span style="opacity:.75;font-size:12px;font-weight:600">WEIGHT</span> em ${dLong(cur.data)}</span><span class="big num">${fmt(cur.peso)}<small>kg</small></span>
+ <div class="hero"><span>Peso <b>(WEIGHT)</b> em ${dLong(cur.data)}</span><span class="big num">${fmt(cur.peso)}<small>kg</small></span>
  <div class="row"><span class="num">vs. anterior: ${wDelta(prev)}</span><span class="num">vs. início: ${A.length>1?wDelta(first):'—'}</span></div>${bar}</div>
- <div class="grid">${cards}</div>
- ${renderAnalise(A,cur)}
- <h3 style="margin-top:8px">Evolução</h3>
- <div class="chips" id="chM">${avail.map(m=>`<button class="chip${m.k===selM?' on':''}" data-k="${m.k}">${m.l}</button>`).join('')}</div>
- <div class="chips" id="chP">${[[30,'30 dias'],[90,'90 dias'],[365,'1 ano'],[0,'Tudo']].map(([v,l])=>`<button class="chip${v===selP?' on':''}" data-p="${v}">${l}</button>`).join('')}</div>
- <div class="fig" id="figP"><svg role="img" aria-label="Gráfico de evolução"></svg></div>
- <p class="mute" style="font-size:13px">Valores de bioimpedância são estimativas. Compare tendências de semanas, não de um dia para o outro.</p>`;
- const m=M.find(x=>x.k===selM),lim=selP?Date.now()-selP*864e5:0;
- const pts=A.filter(p=>p[m.k]!=null&&toDate(p.data)>=lim).map(p=>({x:+toDate(p.data),y:p[m.k]}));
- const goal=m.k==='peso'?meta:m.k==='gordura'?num(P.metaGordura):null;
- chart($('#figP'),pts,{u:m.u,d:m.d,goal});redraws.at(-1).painel=1;
- $('#chM').onclick=e=>{const b=e.target.closest('[data-k]');if(b){selM=b.dataset.k;renderPainel()}};
+ <h3 style="margin:20px 0 8px">Evolução do peso</h3>
+ ${periodo('chP')}
+ <div class="fig" id="figP" style="height:220px"><svg role="img" aria-label="Gráfico da evolução do peso"></svg></div>
+ ${atencao(A)}
+ ${bal?`<h3>Medido pela balança</h3><div class="rows">${bal}</div>`:''}
+ ${calc?`<h3>Calculado pelo app</h3><div class="rows">${calc}</div>`:''}
+ <p class="mute" style="font-size:13px">Toque em uma métrica para ver o gráfico, a faixa de referência e as orientações. Bioimpedância é uma estimativa: compare semanas, não um dia com o outro.</p>`;
+ drawMetric($('#figP'),M[0],A,'painel');
  $('#chP').onclick=e=>{const b=e.target.closest('[data-p]');if(b){selP=+b.dataset.p;renderPainel()}};
  if($('#clrDemo'))$('#clrDemo').onclick=()=>{const now=Date.now();for(const p of [...S.pesagens,...S.medidas])if(p.ex)S.apagados[p.id]=now;S.pesagens=S.pesagens.filter(p=>!p.ex);S.medidas=S.medidas.filter(p=>!p.ex);if(S.perfil.ex){S.perfil={};S.perfilU=now}save();renderAll()}}
+/* até 3 pontos de atenção, os mais graves primeiro */
+function atencao(A){const it=[];let n=0,falta=false;
+ for(const k of ['gordura','visceral','musculo','imc','idade']){const p=lastWith(A,k);if(!p)continue;const c=classify(k,p[k],p);if(!c)continue;if(c.falta){falta=true;continue}n++;if(c.t!=='good')it.push({m:M.find(m=>m.k===k),c})}
+ it.sort((a,b)=>(b.c.t==='bad')-(a.c.t==='bad'));
+ const pf=falta&&(!S.perfil.sexo||!S.perfil.nasc)?`<a href="#perfil"><span>Informe sexo e nascimento para classificar todas as métricas</span>${chev}</a>`:'';
+ if(!n&&!pf)return'';
+ const h=!n?'Complete seu perfil':!it.length?'Tudo dentro da faixa':it.length===1?'1 ponto de atenção':`${it.length} pontos de atenção`;
+ return`<div class="att"><h3>${h}</h3>${n&&!it.length?'<p class="mute">As métricas classificadas estão na faixa de referência.</p>':''}${it.slice(0,3).map(({m,c})=>`<a href="#m-${m.k}"><span>${m.l}</span><span style="display:flex;gap:6px;align-items:center">${tag(c)}${chev}</span></a>`).join('')}${it.length>3?`<p class="mute">${it.length===4?'O outro aparece':'Os outros aparecem'} na lista abaixo.</p>`:''}${pf}</div>`}
 
 
 /* ---------- classificação e análise (referências: Omron HBF-514C, OMS, NICE) ---------- */
@@ -328,45 +362,84 @@ const TXT={
   {o:'Seu IMC está na faixa normal da OMS.',r:'O IMC não diferencia músculo de gordura, por isso ele sozinho não garante uma composição saudável.',c:'Olhe junto com a gordura corporal e a visceral.'},
   {o:'Seu IMC indica sobrepeso pela OMS.',r:'Se a gordura corporal também estiver alta, o risco cardiometabólico aumenta. Se a gordura estiver normal e o músculo alto, o excesso pode ser massa muscular.',c:'Use a gordura corporal e a visceral para decidir se o foco é perder gordura.'},
   {o:'Seu IMC indica obesidade pela OMS.',r:'Aumenta o risco de diabetes, hipertensão, doença cardiovascular, problemas nas articulações e apneia do sono.',c:'Acompanhamento profissional é recomendado. Perder 5 a 10% do peso já melhora pressão, glicemia e colesterol.'}]};
-function insCard(m,v,c,extra=''){const T=c&&!c.falta&&TXT[m.k]?TXT[m.k][c.i]:null;
- const open=c&&(c.t==='warn'||c.t==='bad')?' open':'';
- const sub=c&&c.falta?c.falta:c?`${c.ref}${c.faixa&&m.k!=='idade'?`: ${c.faixa}`:''}`:'';
- return`<details class="ins"${open}><summary><span><span class="n">${m.l}</span> <span class="en">${m.en}</span></span>${c&&!c.falta?tag(c):'<span class="tag t-info">sem classificação</span>'}<span class="s">${fmt(v,m.d)} ${m.u}${sub?' · '+sub:''}</span></summary>
- <div class="b">${T?`<p><span class="k">Leitura</span>${T.o}</p><p><span class="k">Riscos</span>${T.r}</p><p><span class="k">O que fazer</span>${T.c}</p>`:''}${extra}</div></details>`}
-function renderAnalise(A,cur){
- const M_=k=>M.find(m=>m.k===k),out=[],pts={bad:[],warn:[],good:[]};
- for(const k of ['gordura','visceral','musculo','imc','idade']){const v=cur[k];if(v==null)continue;const c=classify(k,v,cur),m=M_(k);
-  let extra='';
-  if(k==='idade'&&c&&!c.falta)extra=c.t==='good'?`<p><span class="k">Leitura</span>Sua idade corporal está igual ou abaixo da idade real. A Omron calcula esse número a partir do metabolismo em repouso, da gordura e do músculo, então isso indica uma composição favorável para sua idade.</p><p><span class="k">O que fazer</span>Manter treino de força e alimentação equilibrada.</p>`
-   :`<p><span class="k">Leitura</span>Sua idade corporal está acima da idade real. Em geral isso reflete metabolismo em repouso mais baixo que a média, por mais gordura e menos músculo.</p><p><span class="k">Riscos</span>É um sinal indireto de composição desfavorável, ligado aos mesmos riscos de gordura alta e pouco músculo.</p><p><span class="k">O que fazer</span>Treino de força e redução de gordura costumam baixar a idade corporal em alguns meses.</p>`;
-  out.push(insCard(m,v,c,extra));if(c&&!c.falta)pts[c.t]?.push(`${m.l}: ${c.l.toLowerCase()}`)}
- if(cur.metabolismo!=null){const m=M_('metabolismo'),f=firstWith(A,'metabolismo');let tr='';
-  if(f&&f!==cur){const d=cur.metabolismo-f.metabolismo,fm=firstWith(A,'musculoKg'),dm=fm&&cur.musculoKg!=null?cur.musculoKg-fm.musculoKg:null;
-   tr=d<0&&dm!=null&&dm<0?`<p><span class="k">Tendência</span>Caiu ${fmt(-d,0)} kcal desde ${dShort(f.data)}, junto com ${fmt(-dm)} kg de músculo. Parte da queda é natural com a perda de peso, mas perder músculo é sinal de que a dieta pode estar restritiva demais ou o treino de força insuficiente.</p>`
-    :d<0?`<p><span class="k">Tendência</span>Caiu ${fmt(-d,0)} kcal desde ${dShort(f.data)}. Isso é esperado quando o peso diminui, e o músculo está preservado.</p>`
-    :`<p><span class="k">Tendência</span>Subiu ${fmt(d,0)} kcal desde ${dShort(f.data)}, o que acompanha ganho ou preservação de músculo.</p>`}
-  out.push(insCard(m,cur.metabolismo,{t:'info',l:'informativo',falta:null,i:-1,ref:'Sem faixa de referência: depende do peso e do músculo'},
-   `<p><span class="k">Leitura</span>É a energia que seu corpo gasta em repouso para manter as funções vitais. Segundo a Omron, corresponde a cerca de 60 a 70% do gasto diário.</p>${tr}<p><span class="k">O que fazer</span>O metabolismo em repouso sobe com mais músculo. Dietas muito abaixo dele por longos períodos favorecem perda muscular e efeito sanfona.</p>`))}
- if(!out.length)return'';
- const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
- const sum=`<div class="sum">${pts.bad.length||pts.warn.length?`<span><b>Pontos de atenção</b></span><ul>${li([...pts.bad,...pts.warn])}</ul>`:'<span><b>Nenhum ponto de atenção</b> nas métricas classificáveis.</span>'}${pts.good.length?`<span><b>Pontos positivos</b></span><ul>${li(pts.good)}</ul>`:''}</div>`;
- return`<h3 style="margin-top:18px">Análise da última pesagem</h3><div class="ana">${sum}${out.join('')}</div>
- <p class="mute" style="font-size:13px">Orientação educativa com base nas tabelas da Omron e nas referências da OMS. Não substitui consulta com nutricionista ou médico nutrólogo. Bioimpedância varia com hidratação, horário e refeições.</p>`}
+/* faixas da régua: limites, rótulos e tons */
+function faixas(k,p){const T4=['warn','good','warn','bad'],L4=['Baixo','Normal','Alto','Muito alto'];
+ if(k==='gordura'||k==='musculo'){const sx=S.perfil.sexo,a=p?idadeEm(p.data):null;if(!sx||a==null)return null;const r=OMRON[k][sx].find(r=>a>=r[0]&&a<=r[1]);if(!r)return null;
+  return k==='gordura'?{b:[Math.max(0,r[2]-10),r[2],r[3],r[4],r[4]+15],l:L4,t:T4}:{b:[r[2]-10,r[2],r[3],r[4],r[4]+8],l:L4,t:['warn','good','good','good']}}
+ if(k==='visceral')return{b:[1,10,15,30],l:['Normal','Alto','Muito alto'],t:['good','warn','bad'],int:1};
+ if(k==='imc')return{b:[14,18.5,25,30,45],l:['Baixo peso','Normal','Sobrepeso','Obesidade'],t:T4};
+ return null}
+function regua(k,v,p,big){const f=faixas(k,p);if(!f)return'';const n=f.t.length;let i=0;while(i<n-1&&v>=f.b[i+1])i++;
+ const pos=Math.max(2,Math.min(98,(i+Math.max(0,Math.min(1,(v-f.b[i])/(f.b[i+1]-f.b[i]))))/n*100)),q=x=>fmt(x,Number.isInteger(x)?0:1),e=f.int?1:.1;
+ const bar=`<span class="rg" role="img" aria-label="Seu valor está na faixa ${f.l[i].toLowerCase()}">${f.t.map((t,j)=>`<i class="z-${t}${j===i?' on':''}"></i>`).join('')}<b style="left:${pos.toFixed(1)}%"></b></span>`;
+ if(!big)return bar;
+ const tx=j=>j===0?(f.int?`1 a ${f.b[1]-1}`:`menos de ${q(f.b[1])}`):j===n-1?`${q(f.b[j])} ou mais`:`${q(f.b[j])} a ${q(+(f.b[j+1]-e).toFixed(1))}`;
+ return`<div class="rgb">${bar}<div class="rgl">${f.l.map((l,j)=>`<span class="${j===i?'on':''}">${l}<em>${tx(j)}</em></span>`).join('')}</div></div>`}
+function textos(k,p,A){const v=p[k],c=classify(k,v,p),out=[],al=num(S.perfil.altura);
+ if(c&&c.falta)return[['Classificação',c.falta]];
+ if(TXT[k]&&c){const T=TXT[k][c.i];return[['Leitura',T.o],['Riscos',T.r],['O que fazer',T.c]]}
+ if(k==='idade')return c.t==='good'?[['Leitura','Sua idade corporal está igual ou abaixo da idade real. A Omron calcula esse número a partir do metabolismo em repouso, da gordura e do músculo, então isso indica uma composição favorável para sua idade.'],['O que fazer','Manter treino de força e alimentação equilibrada.']]
+  :[['Leitura','Sua idade corporal está acima da idade real. Em geral isso reflete metabolismo em repouso mais baixo que a média, por mais gordura e menos músculo.'],['Riscos','É um sinal indireto de composição desfavorável, ligado aos mesmos riscos de gordura alta e pouco músculo.'],['O que fazer','Treino de força e redução de gordura costumam baixar a idade corporal em alguns meses.']];
+ if(k==='metabolismo'){out.push(['Leitura','É a energia que seu corpo gasta em repouso para manter as funções vitais. Segundo a Omron, corresponde a cerca de 60 a 70% do gasto diário. Não tem faixa de referência, porque depende do peso e do músculo.']);
+  const f=firstWith(A,k);if(f&&f!==p){const d=v-f[k],fm=firstWith(A,'musculoKg'),dm=fm&&p.musculoKg!=null?p.musculoKg-fm.musculoKg:null,de=dShort(f.data);
+   out.push(['Tendência',Math.abs(d)<.5?`Está igual a ${de}.`:d>0?`Subiu ${fmt(d,0)} kcal desde ${de}.`
+    :dm!=null&&dm<=-.05?`Caiu ${fmt(-d,0)} kcal desde ${de}, junto com ${fmt(-dm)} kg de músculo. Parte da queda é natural com a perda de peso, mas perder músculo é sinal de que a dieta pode estar restritiva demais ou o treino de força insuficiente.`
+    :`Caiu ${fmt(-d,0)} kcal desde ${de}. Isso é esperado quando o peso diminui${dm!=null?', e o músculo está preservado':''}.`])}
+  out.push(['O que fazer','O metabolismo em repouso sobe com mais músculo. Dietas muito abaixo dele por longos períodos favorecem perda muscular e efeito sanfona.']);return out}
+ if(k==='peso'){out.push(['Leitura','O peso sozinho não mostra se a mudança foi de gordura, músculo ou água. Oscilar 1 a 2 kg de um dia para o outro é comum.']);
+  if(al)out.push(['Referência',`Para ${fmt(al,0)} cm de altura, a faixa normal de IMC da OMS vai de ${fmt(18.5*(al/100)**2)} a ${fmt(24.9*(al/100)**2)} kg. Quem tem muito músculo pode passar disso sem excesso de gordura.`]);return out}
+ return[['Leitura',{gorduraKg:'É o peso multiplicado pelo percentual de gordura. Mostra quantos quilos de gordura você perdeu ou ganhou de fato.',magraKg:'É tudo que não é gordura: músculos, ossos, órgãos e água. Uma queda pequena é comum ao emagrecer. Queda grande pede atenção à proteína e ao treino de força.',musculoKg:'É o peso multiplicado pelo percentual de músculo esquelético. Em fase de perda de peso, o ideal é que ele se mantenha.'}[k]]]}
+function renderMetrica(k){const el=$('#v-metrica'),m=M.find(x=>x.k===k),A=pes(),p=lastWith(A,k);redraws=redraws.filter(f=>!f.met);
+ const volta=`<a class="back" href="#painel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Painel</a>`;
+ if(!p){el.innerHTML=`${volta}<h2>${m.l}</h2><p class="mute">Ainda não há registro desta métrica.</p>`;return}
+ const v=p[k],r=lastWith(A,k,A.indexOf(p)),f=firstWith(A,k),c=classify(k,v,p),T=textos(k,p,A);
+ el.innerHTML=`${volta}<h1 style="font-size:28px;font-weight:800">${m.l}</h1><span class="en">${m.en==='calculado'?'Calculado pelo app':`No visor: ${m.en}`} · ${dLong(p.data)}</span>
+ <div class="dv num">${valor(m,v)}</div>${c&&!c.falta?tag(c):''}
+ <div class="cmp">${r?`<span>vs. anterior: ${delta(v,r[k],dir(m))}</span>`:'<span class="mute">Primeiro registro</span>'}${r&&f!==r?`<span>vs. início: ${delta(v,f[k],dir(m))}</span>`:''}</div>
+ ${regua(k,v,p,true)}
+ ${c&&!c.falta?`<p class="mute" style="font-size:13px;margin:-8px 0 0">${k==='gordura'||k==='musculo'||k==='imc'?`${c.ref}: ${c.faixa}`:c.ref}</p>`:''}
+ <h3 style="margin:22px 0 8px">Evolução</h3>${periodo('chD')}<div class="fig" id="figD"><svg role="img" aria-label="Gráfico de ${m.l.toLowerCase()}"></svg></div>
+ <div class="txt">${T.map(([h,t])=>`<div><h3>${h}</h3><p>${t}</p></div>`).join('')}</div>
+ ${c&&c.falta&&(!S.perfil.sexo||!S.perfil.nasc)?'<a class="btn" href="#perfil" style="display:inline-grid;place-items:center;text-decoration:none">Completar perfil</a>':''}
+ <p class="mute" style="font-size:13px">Orientação educativa com base nas tabelas da Omron e nas referências da OMS. Não substitui consulta com nutricionista ou médico nutrólogo. Bioimpedância varia com hidratação, horário e refeições.</p>`;
+ drawMetric($('#figD'),m,A,'met');
+ el.querySelector('.back').onclick=e=>{if(doPainel){e.preventDefault();history.back()}};
+ $('#chD').onclick=e=>{const b=e.target.closest('[data-p]');if(b){selP=+b.dataset.p;renderMetrica(k)}}}
 
 /* ---------- registrar pesagem ---------- */
-let editPes=null;const fP=$('#fPes');
-function resetPes(){fP.reset();fP.data.value=nowLocal();editPes=null;$('#regTitle').textContent='Nova pesagem';$('#cancelPes').hidden=true;$('#errPes').textContent=''}
+let editPes=null,okW='';const fP=$('#fPes');
+const CP=['peso','gordura','musculo','visceral','metabolismo','idade','imc'],TOL={peso:4,gordura:4,musculo:4,visceral:3,metabolismo:200,idade:6,imc:1.5};
+for(const k of CP){const h=document.createElement('span');h.className='hint';h.id='h-'+k;fP[k].closest('label').after(h);const w=document.createElement('div');w.style.cssText='display:grid;gap:4px;align-content:start';fP[k].closest('label').before(w);w.append(fP[k].closest('label'),h);fP[k].setAttribute('aria-describedby',h.id);fP[k].setAttribute('enterkeyhint','next')}
+fP.obs.setAttribute('enterkeyhint','done');
+/* pesagem anterior à data do formulário, para comparar */
+const refPes=k=>{const d=fP.data.value||nowLocal(),A=pes().filter(p=>p.id!==editPes&&p[k]!=null&&p.data<=d);return A.at(-1)||null};
+function checa(k){const v=num(fP[k].value),r=refPes(k);if(v==null)return null;const fora=v<RANGE[k][0]||v>RANGE[k][1];
+ const dec=k!=='visceral'&&k!=='metabolismo'&&k!=='idade',tol=r?TOL[k]*(1+Math.max(0,(toDate(fP.data.value||nowLocal())-toDate(r.data))/864e5)/60):0;
+ if(!fora&&(!r||Math.abs(v-r[k])<=tol))return null;
+ const alt=dec&&Number.isInteger(v)&&!/[.,]/.test(fP[k].value)?v/10:null,sug=alt!=null&&alt>=RANGE[k][0]&&alt<=RANGE[k][1]&&(!r||Math.abs(alt-r[k])<=tol)?alt:null;
+ return{fora,sug,msg:fora?'Valor fora do que a balança mede.':`Bem diferente da última (${fmt(r[k],M.find(m=>m.k===k).d)}).`}}
+function dica(k,avisa=true){const h=$('#h-'+k),m=M.find(x=>x.k===k),r=refPes(k),w=avisa?checa(k):null;fP[k].classList.toggle('w',!!w);h.classList.toggle('warn',!!w);
+ if(w){h.textContent=w.msg;if(w.sug!=null){const b=document.createElement('button');b.type='button';b.textContent=`Usar ${fmt(w.sug)}`;b.onclick=()=>{fP[k].value=String(w.sug).replace('.',',');dica(k)};h.append(b)}return}
+ if(k==='imc'&&!fP.imc.value){const al=num(S.perfil.altura),pe=num(fP.peso.value);if(al&&pe&&pe>=10&&pe<=300){h.textContent=`Calculado: ${fmt(pe/(al/100)**2)}`;return}}
+ h.textContent=r?`Última: ${fmt(r[k],m.d)} em ${dShort(r.data)}`:''}
+function dicas(){for(const k of CP)dica(k)}
+for(const k of CP){fP[k].addEventListener('input',()=>{okW='';dica(k,fP[k].classList.contains('w'));if(k==='peso')dica('imc')});fP[k].addEventListener('change',()=>dica(k));
+ fP[k].addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const n=CP[CP.indexOf(k)+1];(n?fP[n]:fP.obs).focus()}})}
+fP.data.addEventListener('change',()=>{okW='';dicas()});
+function resetPes(){fP.reset();fP.data.value=nowLocal();editPes=null;$('#regTitle').textContent='Nova pesagem';$('#cancelPes').hidden=true;$('#errPes').textContent='';okW='';dicas()}
 fP.onsubmit=e=>{e.preventDefault();const o={data:fP.data.value};let err='';
  for(const k of ['peso','gordura','musculo','visceral','metabolismo','idade','imc']){const v=num(fP[k].value);if(v!=null&&(v<RANGE[k][0]||v>RANGE[k][1]))err=`Confira o valor de ${fP[k].closest('label').firstChild.textContent.trim().toLowerCase()}.`;o[k]=v}
  if(!o.data)err='Informe a data.';if(o.peso==null)err='Informe o peso.';
- if(err){$('#errPes').textContent=err;return}
+ if(err){dicas();$('#errPes').textContent=err;return}
+ const sus=CP.filter(checa),sig=sus.map(k=>k+o[k]).join();
+ if(sus.length&&okW!==sig){dicas();okW=sig;$('#errPes').textContent='Confira os campos destacados. Se os valores estão certos, toque em Salvar de novo.';fP[sus[0]].focus();return}
  o.obs=fP.obs.value.trim();
  if(editPes){const i=S.pesagens.findIndex(p=>p.id===editPes);S.pesagens[i]={...S.pesagens[i],...o,u:Date.now()}}else S.pesagens.push({id:uid(),...o,u:Date.now()});
  const was=editPes;save();resetPes();toast(was?'Pesagem atualizada.':'Pesagem salva.');location.hash='#painel';renderAll()};
 $('#cancelPes').onclick=()=>{resetPes();location.hash='#historico'};
 function startEditPes(id){const p=S.pesagens.find(x=>x.id===id);if(!p)return;resetPes();editPes=id;
  for(const k of ['data','peso','gordura','musculo','visceral','metabolismo','idade','imc','obs'])fP[k].value=p[k]==null?'':(typeof p[k]==='number'?String(p[k]).replace('.',','):p[k]);
- $('#regTitle').textContent='Editar pesagem';$('#cancelPes').hidden=false;location.hash='#registrar'}
+ $('#regTitle').textContent='Editar pesagem';dicas();$('#cancelPes').hidden=false;location.hash='#registrar'}
 
 /* ---------- medidas ---------- */
 let editMed=null;const fM=$('#fMed');
@@ -530,10 +603,15 @@ function demo(){const n=13,start=Date.now()-(n-1)*7*864e5;
  if(!S.perfil.altura){S.perfil={sexo:'M',nasc:'1984-05-10',altura:176,metaPeso:84,metaGordura:25,ex:1};S.perfilU=Date.now()}save();renderAll()}
 let tt;function toast(msg,undo){clearTimeout(tt);const b=$('#toastBox');b.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button>Desfazer</button>':''}</div>`;
  if(undo)b.querySelector('button').onclick=()=>{undo();b.innerHTML=''};tt=setTimeout(()=>b.innerHTML='',undo?6000:2600)}
-const VIEWS=['painel','registrar','medidas','historico','perfil'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'painel';
+const VIEWS=['painel','registrar','medidas','historico','perfil','metrica'];
+let vista='',yPainel=0,doPainel=false;try{history.scrollRestoration='manual'}catch(e){}
+function route(){const h=location.hash.slice(1),k=h.startsWith('m-')&&M.some(m=>m.k===h.slice(2))?h.slice(2):null,v=k?'metrica':VIEWS.includes(h)&&h!=='metrica'?h:'painel',id=k?h:v,antes=vista;
+ if(antes==='painel'&&id!==antes){yPainel=scrollY}
+ if(id!==antes)doPainel=!!k&&antes==='painel';
  for(const s of VIEWS)document.getElementById('v-'+s).classList.toggle('on',s===v);
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));scrollTo(0,0);requestAnimationFrame(()=>redraws.forEach(f=>f()))}
+ document.querySelectorAll('nav a').forEach(a=>{const on=a.dataset.v===(k?'painel':v);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ if(k)renderMetrica(k);if(v==='registrar'&&id!==antes)dicas();vista=id;redraws.forEach(f=>f());
+ if(id!==antes)scrollTo(0,v==='painel'&&antes.startsWith('m-')?yPainel:0)}
 function renderAll(){renderPainel();renderMedPainel();renderHist();fillPerf();route()}
 addEventListener('hashchange',route);
 
